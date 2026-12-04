@@ -3,11 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Economics Game</title>
-  <meta name="description" content="Juegos de economía para adultos — economics games (ES / CA / EN).">
+  <title>Economics Game · Duro</title>
+  <meta name="description" content="Juegos de economía para adultos con Duro, una moneda con opiniones.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://grojasv.github.io/economics-game/">
+  <meta property="og:title" content="Economics Game · Duro">
+  <meta property="og:description" content="Juegos de economía para adultos con Duro, una moneda con opiniones.">
+  <meta property="og:image" content="https://grojasv.github.io/economics-game/icons/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#f5ecd9" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#1c1711" media="(prefers-color-scheme: dark)">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -73,6 +82,8 @@
     footer .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; }
     footer button { background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
     footer .version { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+    footer .rv { font-size: .72rem; letter-spacing: .04em; text-decoration: none; opacity: .7; }
+    footer .rv:hover { opacity: 1; text-decoration: underline; }
 
     .news { list-style: none; margin: 0; padding: 0; }
     .news li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px dashed var(--rule); }
@@ -123,6 +134,7 @@
     <footer>
       <div class="row">
         <span class="version" id="version"></span>
+        <a class="rv" href="https://grojasv.github.io/rvlabs-website/" target="_blank" rel="noopener">RV Labs</a>
         <button type="button" id="news-link" data-i18n="whatsNew"></button>
         <a id="changelog-link" target="_blank" rel="noopener" data-i18n="changelog"></a>
         <a href="music/" data-i18n="music"></a>
@@ -148,7 +160,7 @@
     const E = window.Eco;
     E.dict({
       title: { es: 'Juego de Economía', ca: "Joc d'Economia", en: 'Economics Game' },
-      docTitle: { es: 'Juego de Economía', ca: "Joc d'Economia", en: 'Economics Game' },
+      docTitle: { es: 'Economics Game · Duro', ca: 'Economics Game · Duro', en: 'Economics Game · Duro' },
       kicker: { es: 'beta', ca: 'beta', en: 'beta' },
       hello: { es: 'Hola, soy Duro.', ca: 'Hola, sóc en Duro.', en: "Hi, I'm Duro." },
       intro: {

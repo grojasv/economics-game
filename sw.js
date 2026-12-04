@@ -2,7 +2,7 @@
 // version shows on the next open; the cache is the fallback offline or after NET_TIMEOUT.
 // Images and fonts come from the cache straight away and refresh in the background.
 // Every release: bump CACHE here and VERSION in shared/app.js. Add new files to PRECACHE.
-const CACHE = 'eco-v8';
+const CACHE = 'eco-v9';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -23,6 +23,7 @@ const PRECACHE = [
   './games/quiz/questions-d.js',
   './games/quiz/questions-e.js',
   './shared/styles.css',
+  './icons/icon.svg',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
   './icons/icon-192.png',

@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Economics Game",
   "short_name": "Economía",
-  "description": "Juegos de economía para adultos — economics games (ES / CA / EN).",
+  "description": "Juegos de economía para adultos con Duro, una moneda con opiniones.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -12,6 +12,7 @@
   "lang": "es",
   "categories": ["education", "games", "finance"],
   "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },

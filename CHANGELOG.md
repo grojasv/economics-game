@@ -4,6 +4,16 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.4.0] — 2026-12-04
+### Added
+- SVG favicon `icons/icon.svg`: Duro's face, without arms, legs or lettering so it reads at 16 px. Linked first on every page (the PNG favicon stays as a fallback), listed in the manifest and precached.
+- Link preview: `icons/og.png` (1200×630, made with the shared RV Labs card script) and the `og:*` and `twitter:card` tags on the hub.
+- Hub footer: a small "RV Labs" link next to the version.
+### Changed
+- Page title is `Economics Game · Duro` in every language (it used to follow the language: *Juego de Economía*, *Joc d'Economia*). The visible brand on the hub still follows the language.
+- The meta and manifest description is one Spanish sentence: "Juegos de economía para adultos con Duro, una moneda con opiniones."
+- Service worker cache `eco-v9`.
+
 ## [0.3.3] — 2026-11-14
 ### Fixed
 - **The hub could show no game.** The greeting and the game cards fade in (`.rise`). Where the browser does not run that animation, they stayed invisible: the hub showed only the install tip and the footer. Seen on the live hub in a preview browser; this is the likely reason the game didn't show up on a phone. Now `Eco.settle()` removes the fade-in after 1.5 s whatever happened, so content always appears. Re-renders after a language change no longer fade in. Service worker cache `eco-v8`.
