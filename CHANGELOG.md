@@ -14,6 +14,9 @@ The player-facing version of this list lives in `news.js` (hub → 🗞️ *What
 - Page title is `Economics Game · Duro` in every language (it used to follow the language: *Juego de Economía*, *Joc d'Economia*). The visible brand on the hub still follows the language.
 - The meta and manifest description is one Spanish sentence: "Juegos de economía para adultos con Duro, una moneda con opiniones."
 - Service worker cache `eco-v9`.
+### Docs
+- New README: Duro, a one-line pitch, phone screenshots (`docs/phones.png`), what the app does, how to run it. The structure, installable-app and releasing sections moved, unchanged, to `docs/DEVELOPMENT.md`.
+- `docs/mascot.svg`: Duro as a standalone SVG, with the "1 · DURO" lettering outlined so it looks right on GitHub, where web fonts do not load.
 ### Tested
 - Intro in Chrome (Playwright): it plays on first open, a tap removes it within 250 ms, it does not replay on reload in the same session, `?intro` forces it, it does not play with reduced motion (even with `?intro`), the language switch and the game card work after it, light and dark. No page errors.
 

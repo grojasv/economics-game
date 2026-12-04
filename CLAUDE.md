@@ -1,6 +1,6 @@
 # Economics Game — project rules
 
-Economics games for an adult audience (working title). Plain HTML/CSS/JS, no build step, GitHub Pages under `/economics-game/` (relative paths only). See README for structure.
+Economics games for an adult audience (working title). Plain HTML/CSS/JS, no build step, GitHub Pages under `/economics-game/` (relative paths only). See `docs/DEVELOPMENT.md` for structure and release steps.
 
 ## Conventions
 - Languages ES / CA / EN everywhere (`Eco.t({es, ca, en})`, or `Eco.dict()` + `data-i18n`). Spanish is the fallback.
