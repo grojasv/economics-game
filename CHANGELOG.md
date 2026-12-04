@@ -4,6 +4,11 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.4.1] — 2026-12-04
+### Changed
+- **Link preview in English:** the card (`icons/og.png`) and its `og:description` now say "Economics games for adults, hosted by Duro, a coin with opinions." The image URL carries `?v=2` so chat apps fetch the new card.
+- Service worker cache `eco-v10`.
+
 ## [0.4.0] — 2026-12-04
 ### Added
 - SVG favicon `icons/icon.svg`: Duro's face, without arms, legs or lettering so it reads at 16 px. Linked first on every page (the PNG favicon stays as a fallback), listed in the manifest and precached.
