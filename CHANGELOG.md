@@ -9,10 +9,13 @@ The player-facing version of this list lives in `news.js` (hub → 🗞️ *What
 - SVG favicon `icons/icon.svg`: Duro's face, without arms, legs or lettering so it reads at 16 px. Linked first on every page (the PNG favicon stays as a fallback), listed in the manifest and precached.
 - Link preview: `icons/og.png` (1200×630, made with the shared RV Labs card script) and the `og:*` and `twitter:card` tags on the hub.
 - Hub footer: a small "RV Labs" link next to the version.
+- **Intro on the hub**, once per app open (`sessionStorage` key `economics-game.intro`), about 2 s: Duro is tossed in spinning and lands with a bounce and a gold ring, the app name is stamped in below him, then the layer fades and the hub comes in. A tap anywhere skips it, and the layer ignores taps as soon as it starts to leave and is then removed. Not shown with `prefers-reduced-motion: reduce` (the app has no calm setting of its own). `?intro` in the URL forces it. The decision is made in a tiny script at the top of `<body>`, so the hub never flashes before it. The "updated to version" toast waits until the intro is over.
 ### Changed
 - Page title is `Economics Game · Duro` in every language (it used to follow the language: *Juego de Economía*, *Joc d'Economia*). The visible brand on the hub still follows the language.
 - The meta and manifest description is one Spanish sentence: "Juegos de economía para adultos con Duro, una moneda con opiniones."
 - Service worker cache `eco-v9`.
+### Tested
+- Intro in Chrome (Playwright): it plays on first open, a tap removes it within 250 ms, it does not replay on reload in the same session, `?intro` forces it, it does not play with reduced motion (even with `?intro`), the language switch and the game card work after it, light and dark. No page errors.
 
 ## [0.3.3] — 2026-11-14
 ### Fixed

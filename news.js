@@ -3,6 +3,14 @@
 // The technical list is CHANGELOG.md.
 window.ECO_NEWS = [
   {
+    id: 4, version: '0.4.0', date: '2026-12-04', emoji: '🪙',
+    text: {
+      es: 'Duro te recibe: al abrir la app cae dando vueltas y aterriza en el papel. Toca la pantalla si tienes prisa.',
+      ca: "En Duro et rep: quan obres l'app cau fent voltes i aterra al paper. Toca la pantalla si tens pressa.",
+      en: 'Duro says hello: when you open the app he spins down and lands on the page. Tap the screen if you are in a hurry.',
+    },
+  },
+  {
     id: 3, version: '0.3.0', date: '2026-11-14', emoji: '💰',
     text: {
       es: '¡Primer juego! «¿Te lo llevas?»: 15 preguntas de economía, el premio se dobla en cada escalón y tú decides cuándo plantarte. Con ranking y reto para tus amigos.',

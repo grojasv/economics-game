@@ -85,6 +85,40 @@
     footer .rv { font-size: .72rem; letter-spacing: .04em; text-decoration: none; opacity: .7; }
     footer .rv:hover { opacity: 1; text-decoration: underline; }
 
+    /* Intro: once per app open, hub only (~2 s). Duro is tossed in and lands, the name is stamped, the hub comes in.
+       A tap skips it. Not shown with prefers-reduced-motion. ?intro in the URL forces it. */
+    .eco-intro {
+      position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px;
+      background-color: var(--paper);
+      background-image:
+        repeating-linear-gradient(to bottom, transparent 0 31px, color-mix(in srgb, var(--rule) 35%, transparent) 31px 32px),
+        radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--gold-soft) 55%, transparent), transparent 60%);
+    }
+    .eco-intro.out { animation: intro-out .3s ease-in forwards; pointer-events: none; }
+    .eco-intro.skip { animation: intro-out .15s linear forwards; pointer-events: none; }
+    .intro-stage { position: relative; display: grid; justify-items: center; gap: 14px; padding-bottom: 6vh; perspective: 700px; }
+    .intro-duro { width: min(52vw, 30vh, 220px); animation: intro-toss .75s cubic-bezier(.3, .1, .5, 1) backwards; }
+    .intro-duro svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .intro-ring {
+      position: absolute; left: 50%; top: calc(min(52vw, 30vh, 220px) * .94); width: 140px; height: 26px; margin: -13px 0 0 -70px;
+      border: 3px solid var(--gold); border-radius: 50%; opacity: 0; animation: intro-ring .55s .5s ease-out;
+    }
+    .intro-name {
+      font-family: var(--serif); font-weight: 800; font-size: clamp(1.8rem, 8.4vw, 3.4rem); line-height: 1.15; text-align: center; text-wrap: balance;
+      text-decoration: underline 3px; text-underline-offset: 10px; text-decoration-skip-ink: none; transform: rotate(-2deg);
+      animation: intro-stamp .45s .68s cubic-bezier(.3, 1.6, .5, 1) backwards;
+    }
+    @keyframes intro-toss {
+      0% { transform: translateY(-80vh) rotateY(-1080deg) scale(1); }
+      65% { transform: translateY(0) rotateY(0deg) scale(1.08, .88); }
+      82% { transform: translateY(-16px) rotateY(0deg) scale(.97, 1.04); }
+      100% { transform: translateY(0) rotateY(0deg) scale(1); }
+    }
+    @keyframes intro-ring { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.8); } }
+    @keyframes intro-stamp { 0% { opacity: 0; transform: rotate(-9deg) scale(1.9); } 100% { opacity: 1; transform: rotate(-2deg) scale(1); } }
+    @keyframes intro-out { to { opacity: 0; transform: scale(1.04); } }
+    .wrap.hub-in { animation: rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+
     .news { list-style: none; margin: 0; padding: 0; }
     .news li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px dashed var(--rule); }
     .news li:last-child { border-bottom: 0; }
@@ -105,6 +139,18 @@
   </style>
 </head>
 <body>
+  <script>
+    // Decide on the intro before the hub paints, so the hub never flashes first. The layer is filled in below.
+    (() => {
+      const KEY = 'economics-game.intro', forced = /[?&]intro\b/.test(location.search);
+      let seen = !forced;
+      try { if (!forced) seen = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, '1'); } catch { /* private mode: no intro */ }
+      if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const box = document.createElement('div');
+      box.className = 'eco-intro'; box.id = 'intro'; box.setAttribute('aria-hidden', 'true');
+      document.body.append(box);
+    })();
+  </script>
   <div class="wrap">
     <header class="top">
       <a class="brand" href="./"><b data-i18n="title">Economics Game</b><small data-i18n="kicker">beta</small></a>
@@ -181,6 +227,24 @@
       updated: { es: 'Actualizado a la versión', ca: 'Actualitzat a la versió', en: 'Updated to version' },
       soonStamp: { es: 'Próximamente', ca: 'Aviat', en: 'Coming soon' },
     });
+
+    // Intro (the layer was added at the top of <body> if it plays this time)
+    const introBox = document.getElementById('intro');
+    if (introBox) {
+      introBox.innerHTML = `<div class="intro-stage"><div class="intro-duro">${E.mascotSVG('happy')}</div>`
+        + `<div class="intro-ring"></div><div class="intro-name">${E.t('title')}</div></div>`;
+      const wrap = document.querySelector('.wrap');
+      let gone = false;
+      const leave = (fast) => {
+        if (gone) return; gone = true;
+        introBox.classList.add(fast ? 'skip' : 'out');
+        wrap.classList.add('hub-in');
+        setTimeout(() => introBox.remove(), fast ? 160 : 320);
+        setTimeout(() => wrap.classList.remove('hub-in'), 600);
+      };
+      introBox.addEventListener('pointerdown', () => leave(true));
+      setTimeout(leave, 1750);
+    }
 
     // Mascot
     const mascot = document.getElementById('mascot');
@@ -262,7 +326,7 @@
 
     // Just updated? Say so once.
     if (E.consumeJustUpdated()) {
-      setTimeout(() => { E.react(mascot, 'flip'); E.toast(`✨ ${E.t('updated')} ${E.VERSION}`); }, 700);
+      setTimeout(() => { E.react(mascot, 'flip'); E.toast(`✨ ${E.t('updated')} ${E.VERSION}`); }, introBox ? 2300 : 700);
     }
   </script>
 </body>
