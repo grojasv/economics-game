@@ -154,6 +154,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-07', cat: 'B', tier: 1, src: 'EEAE-C',
     topic: { es: 'Análisis DAFO', ca: 'Anàlisi DAFO', en: 'SWOT analysis' },
+    sayEs: "En un análisis dafo, ¿qué significa la letra a?",
     q: {
       es: 'En un análisis DAFO, ¿qué significa la «A»?',
       ca: "En una anàlisi DAFO, què vol dir la «A»?",
@@ -204,6 +205,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-09', cat: 'B', tier: 1, src: 'EDMN-A',
     topic: { es: 'Innovación e I+D+i', ca: 'Innovació i R+D+i', en: 'Innovation and R&D' },
+    sayEs: "¿Qué significan las siglas i más de más i?",
     q: {
       es: '¿Qué significan las siglas I+D+i?',
       ca: 'Què volen dir les sigles R+D+i?',
@@ -381,6 +383,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-16', cat: 'B', tier: 2, src: 'EDMN-A',
     topic: { es: 'Formas jurídicas', ca: 'Formes jurídiques', en: 'Legal forms' },
+    sayEs: "¿Cuál es la principal ventaja de crear una sociedad limitada frente a ser autónomo?",
     q: {
       es: '¿Cuál es la principal ventaja de crear una sociedad limitada (SL) frente a ser autónomo?',
       ca: "Quin és el principal avantatge de crear una societat limitada (SL) davant de ser autònom?",
@@ -431,6 +434,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-18', cat: 'B', tier: 2, src: 'EDMN-D',
     topic: { es: 'Lean Startup', ca: 'Lean Startup', en: 'Lean Startup' },
+    sayEs: "En el método lin estártap, ¿qué es un producto mínimo viable?",
     q: {
       es: 'En el método Lean Startup, ¿qué es un producto mínimo viable (PMV)?',
       ca: 'En el mètode Lean Startup, què és un producte mínim viable (PMV)?',
@@ -481,6 +485,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-20', cat: 'B', tier: 2, src: 'EDMN-A',
     topic: { es: 'Responsabilidad social corporativa', ca: 'Responsabilitat social corporativa', en: 'Corporate social responsibility' },
+    sayEs: "¿Qué es la responsabilidad social corporativa?",
     q: {
       es: '¿Qué es la responsabilidad social corporativa (RSC)?',
       ca: 'Què és la responsabilitat social corporativa (RSC)?',
@@ -508,6 +513,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-21', cat: 'B', tier: 3, src: 'EDMN-D',
     topic: { es: 'Umbral de rentabilidad', ca: 'Llindar de rendibilitat', en: 'Break-even point' },
+    sayEs: "Ana tiene doce mil euros de costes fijos, vende a veinticinco euros y cada unidad le cuesta diez euros. ¿Cuántas debe vender para no perder?",
     q: {
       es: 'Ana tiene 12.000 € de costes fijos, vende a 25 € y cada unidad le cuesta 10 €. ¿Cuántas debe vender para no perder?',
       ca: "L'Ana té 12.000 € de costos fixos, ven a 25 € i cada unitat li costa 10 €. Quantes n'ha de vendre per no perdre?",
@@ -558,6 +564,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-23', cat: 'B', tier: 3, src: 'ECO-B',
     topic: { es: 'Elasticidad', ca: 'Elasticitat', en: 'Elasticity' },
+    sayEs: "El precio de un bien sube un diez por ciento y la cantidad demandada baja un veinte por ciento. ¿Cómo es su demanda?",
     q: {
       es: 'El precio de un bien sube un 10 % y la cantidad demandada baja un 20 %. ¿Cómo es su demanda?',
       ca: "El preu d'un bé puja un 10 % i la quantitat demandada baixa un 20 %. Com és la demanda?",
@@ -574,6 +581,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
       ca: 'Elasticitat = % canvi en quantitat / % canvi en preu = 20 / 10 = 2 (en valor absolut). Com que és més gran que 1, la demanda és elàstica.',
       en: 'Elasticity = % change in quantity / % change in price = 20 / 10 = 2 (in absolute value). Since it is above 1, demand is elastic.',
     },
+    hintSayEs: "Divide la variación porcentual de la cantidad entre la del precio y compárala con uno.",
     hint: {
       es: 'Divide la variación porcentual de la cantidad entre la del precio y compárala con 1.',
       ca: 'Divideix la variació percentual de la quantitat entre la del preu i compara-la amb 1.',
@@ -583,6 +591,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-24', cat: 'B', tier: 3, src: 'EDMN-B',
     topic: { es: 'Coste medio', ca: 'Cost mitjà', en: 'Average cost' },
+    sayEs: "Un taller tiene dos mil euros de costes fijos y tres euros de coste variable por pieza. Si hace quinientas piezas, ¿cuál es su coste medio?",
     q: {
       es: 'Un taller tiene 2.000 € de costes fijos y 3 € de coste variable por pieza. Si hace 500 piezas, ¿cuál es su coste medio?',
       ca: 'Un taller té 2.000 € de costos fixos i 3 € de cost variable per peça. Si en fa 500, quin és el cost mitjà?',
@@ -608,6 +617,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-25', cat: 'B', tier: 3, src: 'EDMN-B',
     topic: { es: 'Selección de inversiones', ca: "Selecció d'inversions", en: 'Investment appraisal' },
+    sayEs: "Marc invierte cincuenta mil euros en una máquina que le genera veinte mil euros netos al año. ¿Cuál es el plazo de recuperación?",
     q: {
       es: 'Marc invierte 50.000 € en una máquina que le genera 20.000 € netos al año. ¿Cuál es el plazo de recuperación (payback)?',
       ca: 'En Marc inverteix 50.000 € en una màquina que li genera 20.000 € nets l\'any. Quin és el termini de recuperació (payback)?',
@@ -633,6 +643,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-26', cat: 'B', tier: 3, src: 'EDMN-B',
     topic: { es: 'Valor actual neto (VAN)', ca: 'Valor actual net (VAN)', en: 'Net present value (NPV)' },
+    sayEs: "Al calcular el van de una inversión, ¿por qué se descuentan los cobros futuros?",
     q: {
       es: 'Al calcular el VAN de una inversión, ¿por qué se descuentan los cobros futuros?',
       ca: "En calcular el VAN d'una inversió, per què es descompten els cobraments futurs?",
@@ -658,6 +669,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'b-27', cat: 'B', tier: 3, src: 'EDMN-B',
     topic: { es: 'El balance', ca: 'El balanç', en: 'The balance sheet' },
+    sayEs: "Una empresa tiene un activo de ciento cincuenta mil euros y deudas, su pasivo, de noventa mil euros. ¿Cuál es su patrimonio neto?",
     q: {
       es: 'Una empresa tiene un activo de 150.000 € y deudas (pasivo) de 90.000 €. ¿Cuál es su patrimonio neto?',
       ca: 'Una empresa té un actiu de 150.000 € i deutes (passiu) de 90.000 €. Quin és el seu patrimoni net?',

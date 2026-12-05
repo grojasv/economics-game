@@ -5,8 +5,10 @@
 // not on a game page), the language switch, the hub (footer, What's new, install tip), the quiz (start, a question,
 // the explanation, a lifeline, cash out, the end screen, the ranking), the music room, Duro's arms and legs in light
 // and dark, the service worker (cache name, the old cache deleted, an update reloads once and waits while a game is on,
-// also in the first session, offline), and that nothing is cut off or wider than the screen at 320×568 and 390×844
-// in light and dark, the end screen in all three languages. Any page error or console error fails a test.
+// also in the first session, offline), and that nothing is cut off or wider than the screen at the sizes of the skeleton's
+// docs/CONVENTIONS.md § 10 (the floor 360×640 and 640×360, then 390×844, 412×915 and 844×390) in light and dark, the end screen
+// in all three languages, and with the phone's text at 130 % on 360×640 and 160 % on 390×844. Duro's voice (recorded clips, the
+// phone's voice for the rest, mute) is tested in scripts/test-speech.mjs. Any page error or console error fails a test.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -25,10 +27,12 @@ const browser = await chromium.launch({ channel: 'chrome' });
 
 let passed = 0, failed = 0;
 const only = process.argv.slice(2).join(' ');
-async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false } = {}, fn) {
+async function test(name, { width = 390, height = 844, dark = false, motion = 'no-preference', sw = false, text = 100 } = {}, fn) {
   if (only && !name.includes(only)) return;
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: dark ? 'dark' : 'light', reducedMotion: motion, locale: 'es-ES', hasTouch: true, serviceWorkers: sw ? 'allow' : 'block' });
   const page = await ctx.newPage();
+  // The phone's text size: the browser's default font size, as the setting does (it reaches every size in rem and em).
+  if (text !== 100) await (await ctx.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * text / 100), fixed: Math.round(13 * text / 100) } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
@@ -49,7 +53,7 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
     await fn(page, ctx);
     assert.deepEqual(errors, [], 'page errors');
     passed++;
-  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''})\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}\n  ${(e.stack || '').split('\n').find((l) => l.includes('test-browser.mjs:')) || ''}`); }
+  } catch (e) { failed++; console.error(`✗ ${name} (${width}×${height}${dark ? ' dark' : ''}${text !== 100 ? ` text ${text} %` : ''})\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}\n  ${(e.stack || '').split('\n').find((l) => l.includes('test-browser.mjs:')) || ''}`); }
   await ctx.close();
 }
 
@@ -101,9 +105,20 @@ const HUB = ['.top', '.brand', '.lang-switch', '#news-btn', '.hero', '#mascot', 
 const DATA = 'footer .kit-link-btn'; // Your data, in the kit footer's line
 const BAR = ['.lang-switch', '#sound-btn'];
 
-// ---------- every screen at both phone sizes, light and dark ----------
-for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [false, true]) {
-  await test('screens fit: hub, What\'s new, quiz start, question, explanation, end, ranking, music room', { width, height, dark }, async (page) => {
+// ---------- every screen at the supported sizes (the floor first), light and dark; then bigger text ----------
+// docs/CONVENTIONS.md § 10 in the skeleton: below 360×640 (and 640×360) nothing is tested.
+const SIZES = [[360, 640], [390, 844], [412, 915], [640, 360], [844, 390]];
+const RUNS = [
+  ...SIZES.flatMap(([width, height]) => [false, true].map((dark) => ({ width, height, dark }))),
+  { width: 360, height: 640, text: 130 }, { width: 390, height: 844, text: 160 },
+];
+for (const run of RUNS) {
+  const { width, height, text = 100 } = run;
+  const portrait = height > width;
+  // One screen: in portrait with normal text, Play and then the answers and Cash out show without scrolling.
+  // Sideways the question is two columns (quiz.css) and keeps them on screen too; bigger text may scroll down, never sideways.
+  const oneScreen = text === 100;
+  await test('screens fit: hub, What\'s new, quiz start, question, explanation, end, ranking, music room', run, async (page) => {
     await hub(page);
     await fits(page, HUB, 'hub');
     await page.locator('#news-btn').click();
@@ -115,12 +130,15 @@ for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [fals
     await fits(page, ['.kit-backup', '.kit-bk-hint', '.kit-bk-export', '.kit-bk-import', '.kit-sheet-x'], 'Your data');
     await page.goto(QUIZ);
     await page.locator('#play-btn').waitFor();
-    await fits(page, [...BAR, '.start-hero', '.start-lead', '#play-btn', '#rank-btn', '.switch'], 'quiz start');
-    await onScreen(page, ['#play-btn'], 'quiz start: Play is on screen');
+    await fits(page, [...BAR, '.start-hero', '.start-lead', '#play-btn', '#rank-btn', '.switch', '#voice-box'], 'quiz start');
+    if (oneScreen && portrait) await onScreen(page, ['#play-btn'], 'quiz start: Play is on screen');
+    await page.locator('#voice-box summary').click(); // Duro's voice: the note and the phone's voices (none in a headless Chrome)
+    await page.locator('#voice-pick .kit-sp-hint').waitFor();
+    await fits(page, ['#voice-box', '.voice-note', '#voice-pick .kit-sp-hint'], 'quiz start, Duro\'s voice');
     await page.locator('#play-btn').click();
     await page.locator('#s-play .ans').first().waitFor();
     await fits(page, ['.stake', '.ladder', '#timer', '.qcard', '.qtext', '.ans', '.lifelines', '#cash-btn'], 'question');
-    await onScreen(page, ['.ans', '#cash-btn'], 'question: the answers and Cash out are on screen');
+    if (oneScreen) await onScreen(page, ['.qtext', '.ans', '#cash-btn'], 'question: the question, the answers and Cash out are on screen');
     await answerRight(page);
     await fits(page, ['.reveal-box', '#reveal-why', '#next-btn'], 'explanation');
     await page.locator('#next-btn').click();
@@ -433,7 +451,7 @@ await test('service worker: cache named after the version, old cache deleted, an
   await page.evaluate(() => { window.__same = 1; });
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
-  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`], 'one cache, named after the version');
+  assert.deepEqual(await page.evaluate(() => caches.keys().then((k) => k.filter((x) => !x.endsWith('-speech')))), [`${ID}-${VERSION}`], 'one cache, named after the version (besides the voice clips\' own)');
   // A page opened with the worker already in charge (the first session is tested below).
   await page.evaluate(() => caches.open('eco-v11')); // a cache left by an older release
   await startQuiz(page);
@@ -449,7 +467,7 @@ await test('service worker: cache named after the version, old cache deleted, an
   await reloaded;
   await page.locator('#play-btn').waitFor();
   assert.equal(await page.evaluate(() => window.__same), undefined, 'reloaded once the game was over');
-  assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}-next`], 'the old caches are gone');
+  assert.deepEqual(await page.evaluate(() => caches.keys().then((k) => k.filter((x) => !x.endsWith('-speech')))), [`${ID}-${VERSION}-next`], 'the old caches are gone');
   // The newer sw.js stays on the server: going back to the old one now would be one more release, and another reload.
   await ctx.setOffline(true);
   await page.goto(URL_);

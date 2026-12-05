@@ -3,7 +3,9 @@
 // Images and fonts come from the cache straight away and refresh in the background.
 // Every release: CACHE here is economics-game-<VERSION in shared/app.js>. Add new files to PRECACHE (the kit files the
 // pages load and app.json, which the kit reads, are in it too).
-const CACHE = 'economics-game-0.5.1';
+// Duro's recorded voice is not in it: kit/speech.js keeps the clips (speech/<lang>/…) in their own cache,
+// economics-game-speech, across releases. This worker leaves that cache and those requests alone.
+const CACHE = 'economics-game-0.6.0';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -22,6 +24,7 @@ const PRECACHE = [
   './kit/backup.js',
   './kit/season.js',
   './kit/secrets.js',
+  './kit/speech.js',
   './kit/kit.css',
   './shared/app.js',
   './shared/audio.js',
@@ -35,6 +38,8 @@ const PRECACHE = [
   './games/quiz/questions-c.js',
   './games/quiz/questions-d.js',
   './games/quiz/questions-e.js',
+  './games/quiz/lines.js',
+  './speech/manifest.json',
   './shared/styles.css',
   './icons/icon.svg',
   './icons/apple-touch-icon.png',
@@ -52,7 +57,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys()
-    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && !k.endsWith('-speech')).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -68,6 +73,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   const ours = url.origin === location.origin;
+  if (ours && /\/speech\/\w+\/[^/]+$/.test(url.pathname)) return; // a voice clip: kit/speech.js caches it itself
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!ours && !fonts) return;
   const networkFirst = ours && !/\.(png|jpe?g|svg|ico|webp|woff2?)$/i.test(url.pathname);

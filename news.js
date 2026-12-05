@@ -3,6 +3,14 @@
 // The technical list is CHANGELOG.md.
 window.ECO_NEWS = [
   {
+    id: 8, version: '0.6.0', date: '2026-12-05', emoji: '🎙️',
+    text: {
+      es: 'Duro ya habla: presenta el concurso en voz alta, te saluda, celebra tus aciertos, lamenta tus fallos, da la pista en persona y lee cada pregunta (puedes apagarlo en la pantalla de inicio). El botón 🔊 lo silencia todo.',
+      ca: "En Duro ja parla: presenta el concurs en veu alta, et saluda, celebra els teus encerts, lamenta les teves errades, dona la pista en persona i llegeix cada pregunta (ho pots apagar a la pantalla d'inici). El botó 🔊 ho silencia tot.",
+      en: 'Duro talks now: he hosts the show out loud, greets you, cheers your right answers, groans at the wrong ones, gives his hint in person and reads every question (you can turn that off on the start screen). The 🔊 button mutes it all.',
+    },
+  },
+  {
     id: 7, version: '0.5.1', date: '2026-12-05', emoji: '📱',
     text: {
       es: 'Con el móvil en horizontal, la pregunta y sus cuatro respuestas caben en una sola pantalla, y nada queda bajo la muesca.',

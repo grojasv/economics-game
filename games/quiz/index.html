@@ -44,6 +44,10 @@
         <span data-i18n="timerOpt"></span>
       </label>
       <p class="fine" id="timer-note" data-i18n="timerNote" hidden></p>
+      <label class="switch">
+        <input type="checkbox" id="read-opt" checked>
+        <span data-i18n="readOpt"></span>
+      </label>
       <details class="rules">
         <summary data-i18n="howTo"></summary>
         <ul>
@@ -52,6 +56,11 @@
           <li data-i18n="r3"></li>
           <li data-i18n="r4"></li>
         </ul>
+      </details>
+      <details class="rules" id="voice-box">
+        <summary data-i18n="voiceTitle"></summary>
+        <p class="voice-note" data-i18n="voiceNote"></p>
+        <div id="voice-pick"></div>
       </details>
     </section>
 
@@ -144,11 +153,13 @@
   <script src="questions-c.js"></script>
   <script src="questions-d.js"></script>
   <script src="questions-e.js"></script>
+  <script src="lines.js"></script>
   <script src="../../kit/core.js"></script>
   <script src="../../kit/update.js"></script>
   <script src="../../kit/i18n.js"></script>
   <script src="../../kit/season.js"></script>
   <script src="../../kit/secrets.js"></script>
+  <script src="../../kit/speech.js"></script>
   <script src="../../shared/app.js"></script>
   <script src="../../shared/audio.js"></script>
   <script src="quiz.js"></script>

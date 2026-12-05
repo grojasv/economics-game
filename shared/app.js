@@ -1,7 +1,7 @@
 // Shared runtime for every page: language, mascot, animations, toast, update check, costumes and secrets,
 // on the RV Labs kit (kit/core.js, update.js, i18n.js, season.js and secrets.js load before this file). Exposed as window.Eco.
 (() => {
-  const VERSION = '0.5.1'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
+  const VERSION = '0.6.0'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
   const REPO = 'https://github.com/grojasv/economics-game';
   const LANGS = ['es', 'ca', 'en'];
   const LANG_LABEL = { es: 'ES', ca: 'CA', en: 'EN' };
@@ -46,8 +46,8 @@
   // code makes it breathe, blink, watch the pointer and hop when tapped.
   function mascotSVG(mood = 'idle') {
     const mouth = mood === 'happy'
-      ? '<path d="M82 128 Q100 146 118 128" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>'
-      : '<path d="M86 130 Q100 138 114 130" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>';
+      ? '<path class="duro-mouth" d="M82 128 Q100 146 118 128" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>'
+      : '<path class="duro-mouth" d="M86 130 Q100 138 114 130" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>';
     return `
 <svg class="duro" viewBox="0 0 200 220" role="img" aria-label="Duro">
   <defs>
@@ -145,7 +145,8 @@
   const consumeJustUpdated = () => Kit.update.justUpdated({ version: VERSION, store });
 
   // ---------- secrets: five quick taps on Duro, the party (Konami code, or a long press on the version in the hub's footer) ----------
-  // Never while a game is on (Kit.update.isBusy). Duro does not speak: his lines show in the toast.
+  // Never while a game is on (Kit.update.isBusy). These lines show in the toast; Duro speaks aloud only as the quiz's host
+  // (shared/audio.js, games/quiz/lines.js).
   const SECRET = [
     { es: '¡Eh, que no soy una máquina tragaperras!', ca: 'Ei, que no sóc una escurabutxaques!', en: 'Hey, I am not a slot machine!' },
     { es: 'Tanto toque me va a devaluar.', ca: 'Tant de toc em devaluarà.', en: 'All this poking will devalue me.' },

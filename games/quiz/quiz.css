@@ -17,6 +17,8 @@ a.icon-btn { text-decoration: none; }
 .rules { margin-top: 14px; border-top: 1.5px dashed var(--rule); padding-top: 10px; font-size: .9rem; }
 .rules summary { cursor: pointer; font-weight: 700; }
 .rules ul { padding-left: 18px; line-height: 1.5; color: var(--ink-soft); }
+.voice-note { margin: 8px 0 0; color: var(--ink-soft); line-height: 1.45; }
+#voice-pick .kit-sp-hint { margin: 8px 0 0; color: var(--ink-soft); line-height: 1.45; }
 .challenge {
   margin: 14px 0 0; padding: 12px 14px; border: 2px solid var(--red-ink); border-radius: var(--radius);
   color: var(--red-ink); font-weight: 700; text-align: center; transform: rotate(-1deg); background: var(--card);

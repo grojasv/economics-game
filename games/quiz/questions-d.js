@@ -18,6 +18,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-02", cat: "D", tier: 1, src: "ECO-D",
     topic: { es: "Impuestos", ca: "Impostos", en: "Taxes" },
     q: { es: "El IVA que pagas al comprar una camiseta es un impuesto…", ca: "L'IVA que pagues en comprar una samarreta és un impost…", en: "The VAT you pay when buying a T-shirt is a tax that is…" },
+    sayEs: "El iva que pagas al comprar una camiseta es un impuesto…",
     options: [
       { es: "Indirecto, porque grava el consumo", ca: "Indirecte, perquè grava el consum", en: "Indirect, as it taxes consumption" },
       { es: "Directo, porque grava tu renta", ca: "Directe, perquè grava la teva renda", en: "Direct, as it taxes your income" },
@@ -57,6 +58,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-05", cat: "D", tier: 1, src: "ECO-D",
     topic: { es: "IPC", ca: "IPC", en: "CPI" },
     q: { es: "¿Qué mide el Índice de Precios de Consumo (IPC)?", ca: "Què mesura l'Índex de Preus de Consum (IPC)?", en: "What does the Consumer Price Index (CPI) measure?" },
+    sayEs: "¿Qué mide el índice de precios de consumo?",
     options: [
       { es: "Los precios de una cesta de consumo", ca: "Els preus d'una cistella de consum", en: "The prices of a basket of consumer goods" },
       { es: "Toda la producción del país (PIB)", ca: "Tota la producció del país (PIB)", en: "The country's total output (GDP)" },
@@ -137,6 +139,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-11", cat: "D", tier: 2, src: "ECO-D",
     topic: { es: "Impuestos progresivos", ca: "Impostos progressius", en: "Progressive taxes" },
     q: { es: "El IRPF es un impuesto progresivo. ¿Qué significa?", ca: "L'IRPF és un impost progressiu. Què vol dir?", en: "Spain's income tax (IRPF) is progressive. What does that mean?" },
+    sayEs: "El i erre pe efe es un impuesto progresivo. ¿Qué significa?",
     options: [
       { es: "El tipo medio sube al subir la renta", ca: "El tipus mitjà puja quan puja la renda", en: "The average rate rises as income rises" },
       { es: "Todos pagan el mismo porcentaje", ca: "Tothom paga el mateix percentatge", en: "Everyone pays the same percentage" },
@@ -163,6 +166,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-13", cat: "D", tier: 2, src: "ECO-D",
     topic: { es: "Estabilidad de precios", ca: "Estabilitat de preus", en: "Price stability" },
     q: { es: "¿Qué objetivo de inflación usa el BCE para definir la estabilidad de precios?", ca: "Quin objectiu d'inflació fa servir el BCE per definir l'estabilitat de preus?", en: "What inflation target does the ECB use to define price stability?" },
+    sayEs: "¿Qué objetivo de inflación usa el Banco Central Europeo para definir la estabilidad de precios?",
     options: [
       { es: "En torno al 2 % a medio plazo", ca: "Al voltant del 2 % a mitjà termini", en: "Around 2% over the medium term" },
       { es: "Un 0 % exacto cada año", ca: "Un 0 % exacte cada any", en: "Exactly 0% every year" },
@@ -176,6 +180,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-14", cat: "D", tier: 2, src: "ECO-D",
     topic: { es: "Política monetaria", ca: "Política monetària", en: "Monetary policy" },
     q: { es: "La inflación está muy por encima del objetivo. ¿Qué suele hacer el BCE?", ca: "La inflació és molt per sobre de l'objectiu. Què sol fer el BCE?", en: "Inflation is well above target. What does the ECB usually do?" },
+    sayEs: "La inflación está muy por encima del objetivo. ¿Qué suele hacer el Banco Central Europeo?",
     options: [
       { es: "Subir los tipos de interés", ca: "Apujar els tipus d'interès", en: "Raise interest rates" },
       { es: "Bajar los tipos de interés", ca: "Abaixar els tipus d'interès", en: "Cut interest rates" },
@@ -269,6 +274,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-21", cat: "D", tier: 3, src: "ECO-D",
     topic: { es: "IPC", ca: "IPC", en: "CPI" },
     q: { es: "El IPC pasa de 200 a 210 en un año. ¿Cuál es la tasa de inflación?", ca: "L'IPC passa de 200 a 210 en un any. Quina és la taxa d'inflació?", en: "The CPI goes from 200 to 210 in a year. What is the inflation rate?" },
+    sayEs: "El i pe ce pasa de doscientos a doscientos diez en un año. ¿Cuál es la tasa de inflación?",
     options: [
       { es: "5 %", ca: "5 %", en: "5%" },
       { es: "10 %", ca: "10 %", en: "10%" },
@@ -282,6 +288,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-22", cat: "D", tier: 3, src: "ECO-D",
     topic: { es: "Déficit y deuda", ca: "Dèficit i deute", en: "Deficit and debt" },
     q: { es: "La deuda pública es de 600. Hay un déficit de 20 cada año durante 3 años. Sin otros cambios, ¿cuál es la deuda final?", ca: "El deute públic és de 600. Hi ha un dèficit de 20 cada any durant 3 anys. Sense altres canvis, quin és el deute final?", en: "Public debt is 600. There is a deficit of 20 each year for 3 years. With nothing else changing, what is the final debt?" },
+    sayEs: "La deuda pública es de seiscientos. Hay un déficit de veinte cada año durante tres años. Sin otros cambios, ¿cuál es la deuda final?",
     options: [
       { es: "660", ca: "660", en: "660" },
       { es: "620", ca: "620", en: "620" },
@@ -295,6 +302,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-23", cat: "D", tier: 3, src: "ECO-D",
     topic: { es: "Inflación y ahorro", ca: "Inflació i estalvi", en: "Inflation and saving" },
     q: { es: "Tu depósito da un 3 % al año y la inflación es del 5 %. ¿Cuál es, aproximadamente, tu rentabilidad real?", ca: "El teu dipòsit dona un 3 % l'any i la inflació és del 5 %. Quina és, aproximadament, la teva rendibilitat real?", en: "Your deposit pays 3% a year and inflation is 5%. Roughly what is your real return?" },
+    sayEs: "Tu depósito da un tres por ciento al año y la inflación es del cinco por ciento. ¿Cuál es, aproximadamente, tu rentabilidad real?",
     options: [
       { es: "−2 %", ca: "−2 %", en: "−2%" },
       { es: "+2 %", ca: "+2 %", en: "+2%" },
@@ -347,6 +355,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-27", cat: "D", tier: 3, src: "ECO-D",
     topic: { es: "Impuestos regresivos", ca: "Impostos regressius", en: "Regressive taxes" },
     q: { es: "El IVA cobra el mismo tipo a cualquier comprador de un producto. En relación con la renta, se suele considerar…", ca: "L'IVA cobra el mateix tipus a qualsevol comprador d'un producte. En relació amb la renda, se sol considerar…", en: "VAT charges any buyer of a product the same rate. Relative to income, it is usually considered…" },
+    sayEs: "El iva cobra el mismo tipo a cualquier comprador de un producto. En relación con la renta, se suele considerar…",
     options: [
       { es: "Regresivo: pesa más en rentas bajas", ca: "Regressiu: pesa més en rendes baixes", en: "Regressive: heavier on low incomes" },
       { es: "Progresivo: pesa más en rentas altas", ca: "Progressiu: pesa més en rendes altes", en: "Progressive: heavier on high incomes" },
@@ -360,6 +369,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-28", cat: "D", tier: 3, src: "ECO-D",
     topic: { es: "Impuestos progresivos", ca: "Impostos progressius", en: "Progressive taxes" },
     q: { es: "Tramos: 10 % hasta 20.000 € y 20 % por lo que pase de ahí. Con 30.000 € de renta, ¿cuánto pagas?", ca: "Trams: 10 % fins a 20.000 € i 20 % pel que en passi. Amb 30.000 € de renda, quant pagues?", en: "Brackets: 10% up to €20,000 and 20% on anything above. With €30,000 of income, how much do you pay?" },
+    sayEs: "Tramos: diez por ciento hasta veinte mil euros y veinte por ciento por lo que pase de ahí. Con treinta mil euros de renta, ¿cuánto pagas?",
     options: [
       { es: "4.000 €", ca: "4.000 €", en: "€4,000" },
       { es: "6.000 €", ca: "6.000 €", en: "€6,000" },
@@ -373,6 +383,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "d-29", cat: "D", tier: 3, src: "ECO-D",
     topic: { es: "Efectos de la deuda", ca: "Efectes del deute", en: "Effects of debt" },
     q: { es: "Un Estado debe 1.000 a un tipo medio del 3 %. Si la deuda sube a 1.200 al mismo tipo, ¿cuánto suben los intereses anuales?", ca: "Un Estat deu 1.000 a un tipus mitjà del 3 %. Si el deute puja a 1.200 al mateix tipus, quant pugen els interessos anuals?", en: "A state owes 1,000 at an average rate of 3%. If debt rises to 1,200 at the same rate, how much do yearly interest costs rise?" },
+    sayEs: "Un Estado debe mil a un tipo medio del tres por ciento. Si la deuda sube a mil doscientos al mismo tipo, ¿cuánto suben los intereses anuales?",
     options: [
       { es: "6", ca: "6", en: "6" },
       { es: "36", ca: "36", en: "36" },

@@ -16,6 +16,10 @@
   "repo": "https://github.com/grojasv/economics-game",
   "prefix": "eco",
   "birthday": "11-14",
+  "accept": {
+    "storage-prefix": "data stays under eco.; renaming it needs a migration of players' data",
+    "mascot-file": "hub app: Duro is drawn in shared/app.js, shared by the hub, the quiz and the music room"
+  },
   "backup": {
     "skip": [ "lastVersion" ]
   },

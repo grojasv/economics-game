@@ -1,4 +1,5 @@
-// Generated music and sound effects (Web Audio, no files). Exposed as window.EcoAudio.
+// Generated music and sound effects (Web Audio, no files), and Duro's voice (kit/speech.js, on the pages that load it:
+// recorded clips, the phone's voice for the rest). One mute (eco.muted) silences all three. Exposed as window.EcoAudio.
 //
 // Music: "the floor can open at any time". D minor with a Phrygian half-step (D–Eb)
 // in the bass, a heartbeat kick, a clock tick, a slow pad that ends every phrase on
@@ -9,6 +10,8 @@
 //   EcoAudio.music.setIntensity(x)  0 = step 1 … 1 = step 15: layers, tempo, filter, pitch
 //   EcoAudio.music.setDanger(bool)  last seconds of the timer: faster heart, tremolo, high drone
 //   EcoAudio.setMuted(bool) / EcoAudio.muted
+//   EcoAudio.speak(text, { lang, onEnd })   Duro says it (nothing when muted); the music ducks while he speaks
+//   EcoAudio.duck(on, who)          dip the music under a moment ('moment', the reveal) or a voice ('voice')
 (() => {
   let ctx = null, master = null, musicBus = null, sfxBus = null, reverb = null, delay = null;
   const MUSIC_LEVEL = 0.7;
@@ -228,7 +231,7 @@
       playing = true; step = 0; nextTime = ctx.currentTime + 0.08;
       musicBus.gain.cancelScheduledValues(ctx.currentTime);
       musicBus.gain.setValueAtTime(0.0001, ctx.currentTime);
-      musicBus.gain.linearRampToValueAtTime(MUSIC_LEVEL, ctx.currentTime + 1.5);
+      musicBus.gain.linearRampToValueAtTime(level(), ctx.currentTime + 1.5);
       timer = setInterval(scheduler, 25);
       if (danger) setDrone(true);
     },
@@ -286,8 +289,38 @@
     },
   };
 
-  // Leaving the app pauses all sound; coming back resumes the music where it was.
+  // ---------- ducking: the music dips under a moment and further under Duro's voice ----------
+  const ducks = new Set();
+  function level() { return MUSIC_LEVEL * (ducks.has('voice') ? 0.25 : ducks.size ? 0.35 : 1); }
+  function duck(on, who = 'moment') {
+    if (on) ducks.add(who); else ducks.delete(who);
+    if (!ctx || !playing) return;
+    const t = ctx.currentTime;
+    musicBus.gain.cancelScheduledValues(t);
+    musicBus.gain.setValueAtTime(musicBus.gain.value, t);
+    musicBus.gain.linearRampToValueAtTime(level(), t + 0.25);
+  }
+
+  // ---------- Duro's voice ----------
+  // kit/speech.js plays the recorded clip of each sentence (speech/), or the phone's voice reads the line. Clips are
+  // downloaded for offline use only while the sound is on. Nothing is said before the player's first tap (every line
+  // follows one) and nothing while muted.
+  const Speech = window.Kit && window.Kit.speech;
+  if (Speech) {
+    Speech.start({
+      id: 'economics-game', prefix: 'eco', more: false, preload: !muted,
+      onStart: () => { duck(true, 'voice'); document.body.classList.add('talking'); },
+      onEnd: () => { duck(false, 'voice'); document.body.classList.remove('talking'); },
+    });
+  }
+  function speak(text, { lang, onEnd } = {}) {
+    if (muted || !Speech || !text) { if (onEnd) onEnd(); return Promise.resolve('none'); }
+    return Speech.say(text, { lang, onEnd }).catch(() => 'none');
+  }
+
+  // Leaving the app pauses all sound; coming back resumes the music where it was. Duro stops mid-sentence.
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden && Speech) Speech.stop();
     if (!ctx) return;
     if (document.hidden) ctx.suspend().catch(() => {});
     else if (playing) ctx.resume().catch(() => {});
@@ -300,7 +333,10 @@
       muted = !!m;
       try { localStorage.setItem('eco.muted', JSON.stringify(muted)); } catch { /* private mode */ }
       if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.05);
+      if (Speech) { if (muted) Speech.stop(); else Speech.preload().catch(() => {}); }
     },
+    speak,
+    get talking() { return !!(Speech && Speech.talking); },
     // play('right' | 'wrong' | 'cash' | 'timeout' | 'second' | 'tap' | 'lock' | 'lifeline' | 'sting' | 'win')
     play(name) {
       if (!SFX[name]) return;
@@ -308,15 +344,10 @@
       if (ctx.state === 'suspended') ctx.resume();
       SFX[name](ctx.currentTime + 0.01);
     },
-    // Dip the music under an important moment (e.g. the answer reveal).
-    duck(on) {
-      if (!ctx || !playing) return;
-      const t = ctx.currentTime;
-      musicBus.gain.cancelScheduledValues(t);
-      musicBus.gain.setValueAtTime(musicBus.gain.value, t);
-      musicBus.gain.linearRampToValueAtTime(on ? MUSIC_LEVEL * 0.35 : MUSIC_LEVEL, t + 0.25);
-    },
+    // Dip the music under an important moment (the answer reveal) or under Duro's voice.
+    duck,
     _ctx: () => init(), _sfxBus: () => (init(), sfxBus),
+    _musicTarget: (full) => (full ? MUSIC_LEVEL : level()), // the level the music is heading to (tests)
     // Debug: an analyser on the final mix, to measure levels from the console.
     _tap() { init(); const a = ctx.createAnalyser(); a.fftSize = 2048; master.connect(a); return a; },
   };

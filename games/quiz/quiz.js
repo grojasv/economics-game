@@ -2,6 +2,7 @@
 (() => {
   const E = window.Eco, A = window.EcoAudio;
   const BANK = window.ECO_QUESTIONS || [];
+  const LINES = window.ECO_LINES || {};
   const STEPS = 15, SAFE = [5, 10];
   const prize = (n) => (n <= 0 ? 0 : 100 * 2 ** (n - 1));
   const tierOf = (step) => (step <= 5 ? 1 : step <= 10 ? 2 : 3);
@@ -27,6 +28,13 @@
     ranking: { es: '🏆 Ranking', ca: '🏆 Rànquing', en: '🏆 Ranking' },
     timerOpt: { es: 'Reloj (30 s, 45 s en los difíciles)', ca: 'Rellotge (30 s, 45 s als difícils)', en: 'Timer (30 s, 45 s on hard ones)' },
     timerNote: { es: 'Sin reloj, la partida no entra en el ranking.', ca: 'Sense rellotge, la partida no entra al rànquing.', en: 'Without the timer, the run does not enter the ranking.' },
+    readOpt: { es: 'Duro lee las preguntas en voz alta', ca: 'En Duro llegeix les preguntes en veu alta', en: 'Duro reads the questions aloud' },
+    voiceTitle: { es: 'La voz de Duro', ca: 'La veu d’en Duro', en: 'Duro’s voice' },
+    voiceNote: {
+      es: 'Duro presenta el concurso en voz alta. El botón 🔊 lo silencia todo: voz, música y efectos.',
+      ca: 'En Duro presenta el concurs en veu alta. El botó 🔊 ho silencia tot: veu, música i efectes.',
+      en: 'Duro hosts the show out loud. The 🔊 button mutes it all: voice, music and sounds.',
+    },
     howTo: { es: 'Cómo se juega', ca: 'Com es juga', en: 'How to play' },
     r1: { es: 'Cada acierto dobla el premio: de 100 € a 1.638.400 €.', ca: 'Cada encert dobla el premi: de 100 € a 1.638.400 €.', en: 'Each right answer doubles the prize: from €100 to €1,638,400.' },
     r2: { es: 'Ves la pregunta y decides: responder o llevarte lo que tienes.', ca: "Veus la pregunta i decideixes: respondre o emportar-te el que tens.", en: 'See the question, then decide: answer it or cash out what you have.' },
@@ -68,11 +76,6 @@
     quitNo: { es: 'Seguir jugando', ca: 'Continuar jugant', en: 'Keep playing' },
     quitYes: { es: 'Abandonar', ca: 'Abandonar', en: 'Quit' },
     duroSays: { es: 'Duro:', ca: 'En Duro:', en: 'Duro:' },
-    marketSays: {
-      es: 'El mercado ha votado. Ojo: los mercados también se equivocan.',
-      ca: "El mercat ha votat. Compte: els mercats també s'equivoquen.",
-      en: 'The market has voted. Careful: markets can be wrong too.',
-    },
     challenge: { es: '{n} se llevó {p}. ¿Le superas?', ca: "{n} s'ha emportat {p}. El superes?", en: '{n} took home {p}. Can you beat that?' },
     shareText: {
       es: '🪙 {n}: {p} en «¿Te lo llevas?» (escalón {s}/15). ¿Me superas?',
@@ -96,6 +99,7 @@
   let run = null;        // { step, done, qs, used, lifelines, timed, q, order, removed, ... }
   let timerId = 0, deadline = 0, lastSecond = null;
   let timed = E.store.get('quiz.timer', true);
+  let readAloud = E.store.get('quiz.read', true);
 
   // ---------- screens ----------
   const screens = ['s-start', 's-play', 's-end'];
@@ -116,10 +120,18 @@
     ['sound-btn', 'sound-btn-2'].forEach((id) => { $(id).textContent = A.muted ? '🔇' : '🔊'; });
   }
   ['sound-btn', 'sound-btn-2'].forEach((id) => $(id).addEventListener('click', () => {
-    A.setMuted(!A.muted); renderSound();
+    A.setMuted(!A.muted); renderSound();   // the voice too: muting stops Duro mid-sentence
     if (!A.muted && run && !$('s-play').hidden) A.music.start();
   }));
   renderSound();
+
+  // ---------- Duro's voice: the host (games/quiz/lines.js, recorded in Spanish; the phone's voice in Catalan and English) ----------
+  // Every line follows a tap (Play, an answer, a help, Cash out), nothing is said when muted, and a new line cuts the last one.
+  const pick = (pool) => (pool && pool.length ? pool[Math.floor(Math.random() * pool.length)] : null);
+  const line = (key, i) => { const l = i == null ? pick(LINES[key]) : LINES[key] && LINES[key][i]; return l ? E.t(l) : ''; };
+  // The spoken form of a question or a hint: in Spanish, figures and symbols are written out (sayEs) for the recording.
+  const spoken = (q, k) => (E.lang === 'es' && q[k === 'q' ? 'sayEs' : 'hintSayEs']) || E.t(q[k]);
+  function say(...parts) { A.speak(parts.filter(Boolean).join(' '), { lang: E.lang }); }
 
   // ---------- start screen ----------
   const timerOpt = $('timer-opt');
@@ -127,6 +139,13 @@
   function renderTimerNote() { $('timer-note').hidden = timerOpt.checked; }
   timerOpt.addEventListener('change', () => { timed = timerOpt.checked; E.store.set('quiz.timer', timed); renderTimerNote(); });
   renderTimerNote();
+  const readOpt = $('read-opt');
+  readOpt.checked = readAloud;
+  readOpt.addEventListener('change', () => { readAloud = readOpt.checked; E.store.set('quiz.read', readAloud); });
+  // The phone's voice for what is not recorded (Catalan, English): the kit's picker, drawn when the box opens.
+  const voiceBox = $('voice-box');
+  const renderVoices = () => { if (voiceBox.open && window.Kit && Kit.speech) Kit.speech.section($('voice-pick')); };
+  voiceBox.addEventListener('toggle', renderVoices);
 
   // Challenge link: ?n=Ana&p=51200&s=10
   const params = new URLSearchParams(location.search);
@@ -177,7 +196,7 @@
     A.music.setIntensity(0);
     if (!A.muted) A.music.start();
     A.play('tap');
-    showQuestion();
+    showQuestion(line('greet'));
   }
 
   function buildLadder() {
@@ -190,7 +209,8 @@
     });
   }
 
-  function showQuestion() {
+  // intro: what Duro says first (the greeting, on the first step).
+  function showQuestion(intro) {
     const q = run.qs[run.step - 1];
     run.q = q;
     run.order = shuffle([0, 1, 2, 3]);     // display order of the option indexes; 0 is the right one
@@ -207,6 +227,7 @@
     A.music.setIntensity((run.step - 1) / (STEPS - 1));
     if (run.step === 11) { A.play('sting'); E.toast('⚠️ ' + E.t('stingTop'), 2200); }
     E.react($('duro-play'), 'hop');
+    say(intro, run.step === 11 && line('risk'), line('step', run.step - 1), readAloud && spoken(q, 'q'));
     startTimer();
   }
 
@@ -267,6 +288,7 @@
     run.answered = true;
     $('hint').hidden = true;
     A.play('timeout');
+    say(line('timeUp'));
     E.react($('duro-play'), 'wobble');
     revealAnswers(null);
     setTimeout(() => openReveal(false, true), 900);
@@ -314,6 +336,8 @@
     const last = !ok || run.step === STEPS;
     $('next-btn').textContent = E.t(last ? 'seeResult' : 'next');
     run.revealOk = ok;
+    if (ok) say(line(run.step === STEPS ? 'top' : SAFE.includes(run.step) ? 'safe' : 'right'));
+    else if (!timedOut) say(line('wrong'));   // time up: Duro already said so
     $('reveal').hidden = false;
     $('next-btn').focus({ preventScroll: true });
   }
@@ -337,6 +361,7 @@
     wrong.forEach((i) => run.removed.add(i));
     if (run.market) wrong.forEach((i) => { run.market[i] = 0; });
     A.play('lifeline');
+    say(line('fifty'));
     renderQuestion(); renderTools();
   });
 
@@ -347,6 +372,7 @@
     A.play('lifeline');
     E.react($('duro-play'), 'flip');
     showHint();
+    say(line('hint'), spoken(run.q, 'hint'));
     renderTools();
   });
   // Duro's hint floats in a speech bubble over the screen (no layout space); tap it to close.
@@ -358,7 +384,7 @@
     h.append(b, E.t(run.q.hint), x);
     h.hidden = false;
   }
-  $('hint').addEventListener('click', () => { $('hint').hidden = true; });
+  $('hint').addEventListener('click', () => { $('hint').hidden = true; });   // closing the bubble lets him finish the hint
 
   $('ll-market').addEventListener('click', () => {
     if (!run.lifelines.market || run.answered) return;
@@ -366,7 +392,9 @@
     run.market = marketVote(tierOf(run.step));
     A.play('lifeline');
     renderQuestion(); renderTools();
-    E.toast('📊 ' + E.t('marketSays'), 3000);
+    const said = line('market', 0);
+    E.toast('📊 ' + said, 3000);
+    say(said);
   });
 
   // The crowd's favourite is the right answer with a probability that falls with difficulty.
@@ -392,6 +420,7 @@
     stopTimer();
     run.banked = prize(run.step - 1);
     A.play('cash');
+    say(line('cash'));          // walking away with the money: his last word on this run
     revealAnswers(null);       // show what the answer was, for learning
     setTimeout(() => endRun('cash'), 1400);
   });
@@ -401,6 +430,7 @@
   $('quit-yes').addEventListener('click', () => {
     $('quit-sheet').close();
     stopTimer();
+    if (window.Kit && Kit.speech) Kit.speech.stop();
     $('reveal').hidden = true;
     A.music.stop();
     run = null;
@@ -429,6 +459,7 @@
       if (kind === 'win') { A.play('win'); E.react($('duro-end'), 'flip'); }
       else if (kind === 'cash') { E.react($('duro-end'), 'hop'); }
       else { A.play('wrong'); E.react($('duro-end'), 'wobble'); }
+      if (kind !== 'cash') say(line(kind === 'win' ? 'win' : run.banked ? 'fall' : 'zero'));
     }, 250);
   }
 
@@ -554,6 +585,7 @@
   // ---------- language change mid-run ----------
   E.onLang(() => {
     renderChallenge();
+    renderVoices();
     if (run && !$('s-end').hidden) { card = { name: null, file: null }; prepareCard(); }   // the card's text follows the language
     if (run && !$('s-play').hidden) {
       $('stake-step').textContent = `${E.t('step')} ${run.step}/15 · ${E.t('forPrize')}`;

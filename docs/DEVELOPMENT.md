@@ -12,22 +12,23 @@ games.js             game catalogue shown on the hub (ECO_GAMES)
 news.js              player-facing "What's new" (ECO_NEWS)
 CHANGELOG.md         technical changelog (SemVer)
 shared/app.js        mascot Duro, animations, toast, and the kit set up for every page: storage, language, updates, costumes, secrets (window.Eco)
-shared/audio.js      music and sound effects (window.EcoAudio)
+shared/audio.js      music, sound effects and Duro's voice, one mute (window.EcoAudio)
 shared/styles.css    tokens (paper & ink, dark mode), buttons, mascot animations, sheet, toast
 sw.js                service worker (offline cache economics-game-<version>)
 manifest.webmanifest PWA manifest
 icons/               app icons (rendered from the mascot SVG), icon.svg favicon, og.png link preview
 games/<id>/          one folder per game
-games/quiz/          ¿Te lo llevas? — 15-step quiz ladder (questions-[a-e].js: 150 questions)
+games/quiz/          ¿Te lo llevas? — 15-step quiz ladder (questions-[a-e].js: 150 questions; lines.js: what Duro says)
+speech/              Duro's recorded Spanish voice: config.json, phrases.mjs, manifest.json, es/*.m4a (npm run speech)
 music/               music room (tension track preview)
 docs/curriculum.md   official sources for game content (3 Bachillerato economics subjects)
 docs/quiz-spec.md    the quiz's spec
 docs/mascot.svg      Duro, standalone (for the README)
 docs/phones.png      README screenshots
-scripts/             dev tooling (Node + Chrome): validate.mjs, test.mjs, test-browser.mjs, test-phone.mjs, make-icons.mjs, serve.mjs
+scripts/             dev tooling (Node + Chrome): validate.mjs, test.mjs, test-speech.mjs, test-browser.mjs, test-phone.mjs, make-icons.mjs, serve.mjs
 docs/PHONE-CHECK.md  what only a real phone can confirm
-.github/workflows/   test.yml (the skeleton's): the kit check and npm test on every push
-package.json         dev tooling only (playwright-core); the app itself has no dependencies
+.github/workflows/   test.yml (the skeleton's): the kit check and npm test on every push; speech.yml: records the voice again
+package.json         dev tooling only (playwright-core, sherpa-onnx-node for the recordings); the app itself has no dependencies
 ```
 
 ## The RV Labs kit
@@ -45,7 +46,20 @@ package.json         dev tooling only (playwright-core); the app itself has no d
 | `install.js`, `news.js`, `backup.js` | hub | the install box, What's new (`news.js` at the root is its data), *Your data* |
 | `footer.js` | hub | the footer line: version · What's new · Changelog · Music room · Your data (`links`) · RV Labs; it redraws on a language change |
 
-`kit/speech.js` is not loaded: Duro does not speak aloud.
+| `speech.js` | quiz | Duro's voice: the recorded Spanish clips (`speech/`), the phone's voice for Catalan and English, the voice picker in the start screen's "Duro's voice" box |
+
+## Duro's voice
+
+On the quiz Duro is the host, out loud: the greeting, every step and its prize, the question itself (a setting on the start screen), the reactions to right and wrong answers and to the clock, the helps (he gives his hint in person), cash out and the end of the game. His lines are whole sentences in ES/CA/EN in `games/quiz/lines.js`; `games/quiz/quiz.js` joins them with spaces and calls `EcoAudio.speak` (`shared/audio.js`), which checks the mute (`eco.muted`, the same 🔊 button as the music and sounds), ducks the music while he speaks and stops him when muted or when the app goes to the background.
+
+Spanish is recorded with Piper (`speech/config.json`: `es_ES-davefx-medium`, 0.95×), one clip per sentence, keyed by its text: `speech/phrases.mjs` lists every line, question and hint (435 clips, about 7 MB). A Spanish question or hint written with figures or symbols has a spoken form in words beside it (`sayEs`, `hintSayEs`; `scripts/validate.mjs` asks for it), because "1.000 €" would be cut at its dot and read badly. Catalan and English are read by the phone's voice.
+
+```bash
+npm run speech                   # record what changed (Mac: afconvert; the model downloads once to ~/.cache/rvlabs-speech)
+node kit/tools/speech.mjs --check   # in npm test: every Spanish sentence has its clip, nothing stray
+```
+
+`.github/workflows/speech.yml` records again on GitHub when `games/quiz/lines.js` or a question file changes, and commits the clips. The service worker leaves the clips to the kit's own cache (`economics-game-speech`).
 
 To update the kit: in the skeleton, `node scripts/sync.mjs ../economics-game`, then bump the version, run `npm test` and look at the app. Never edit `kit/` here. `app.json`: edit it, then `node kit/tools/app-json.mjs --write`. Costumes: `node kit/tools/costumes.mjs --out costumes.png` draws Duro in every season, light and dark (look at it; do not commit it).
 
@@ -68,9 +82,9 @@ npm test
 
 `node kit/tools/check.mjs` checks that `kit/` is an untouched copy, `node kit/tools/app-json.mjs` that `app.json` and the places that repeat it agree. `scripts/test.mjs` tests the kit's backup on a real player's data and the season calendar, without a browser.
 
-`scripts/test-browser.mjs` runs the app in real Chrome: the costumes, *Your data* (export, wipe, import), the secrets, the intro, the language switch, the hub, the quiz, the music room, the service worker (update and offline), and every screen at 320×568 and 390×844 in light and dark. Any page error fails it. Pass words of a test's name to run only that test, e.g. `node scripts/test-browser.mjs service worker`. Known bugs it reports without failing are printed as `known bug`.
+`scripts/test-browser.mjs` runs the app in real Chrome: the costumes, *Your data* (export, wipe, import), the secrets, the intro, the language switch, the hub, the quiz, the music room, the service worker (update and offline), and every screen at 360×640, 390×844, 412×915, 640×360 and 844×390 in light and dark, and with the phone's text at 130 % (360×640) and 160 % (390×844). `scripts/test-speech.mjs` tests Duro's voice (clips in a row, the phone's voice for the rest, every reaction, the duck, mute, the picker). Any page error fails it. Pass words of a test's name to run only that test, e.g. `node scripts/test-browser.mjs service worker`. Known bugs it reports without failing are printed as `known bug`.
 
-`scripts/test-phone.mjs` runs the main journeys touch-only on an emulated iPhone (Safari UA, 390×844 and 375×667, DPR 3) and Android (Chrome UA, 412×915): the install help per platform, safe-area insets (simulated through Chrome's DevTools protocol), the installed app (`display-mode: standalone`, answered in script), the update flow and offline, landscape and 130 % text. Things worth knowing that are not failures print as `finding`. `node scripts/test-phone.mjs --live` checks the published app after a release. What only a real phone can confirm is in [PHONE-CHECK.md](PHONE-CHECK.md).
+`scripts/test-phone.mjs` runs the main journeys touch-only on an emulated iPhone (Safari UA, 390×844, DPR 3) and Android (Chrome UA, 412×915 and the floor 360×640): the install help per platform, safe-area insets (simulated through Chrome's DevTools protocol), the installed app (`display-mode: standalone`, answered in script), the update flow and offline, landscape (640×360 too) and the phone's text at 130 % (360×640) and 160 % (390×844). Things worth knowing that are not failures print as `finding`. `node scripts/test-phone.mjs --live` checks the published app after a release. What only a real phone can confirm is in [PHONE-CHECK.md](PHONE-CHECK.md).
 
 ## Installable app
 

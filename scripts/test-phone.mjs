@@ -1,12 +1,14 @@
 // The app on emulated phones (Google Chrome through playwright-core, touch only): node scripts/test-phone.mjs [words in a test's name]
 //   node scripts/test-phone.mjs --live [url]   a smoke check of the published app (default: app.json url) on the same phones
 // What a real phone adds is in docs/PHONE-CHECK.md: this is as close as Chrome gets without one. The phones:
-//   iPhone       Safari iOS user agent, 390×844 and 375×667 (SE), touch, DPR 3
-//   Android      Chrome Android user agent, 412×915, touch, DPR 2.625
+//   iPhone       Safari iOS user agent, 390×844, touch, DPR 3
+//   Android      Chrome Android user agent, 412×915 and the floor 360×640 (the skeleton's docs/CONVENTIONS.md § 10), touch
+// Sideways they are 844×390, 915×412 and 640×360. Below the floor nothing is tested.
 // Each test runs with touch only (taps, no mouse, no keyboard; the page reports hover: none and pointer: coarse):
 // the main journeys on every screen, the install help each platform gets, safe areas (simulated notch and home bar insets,
 // viewport-fit=cover), the installed app (display-mode: standalone, emulated in script: Chrome cannot emulate it for a
-// page), the update flow and offline (a real service worker), landscape, and text with the root font size raised to 130 %.
+// page), the update flow and offline (a real service worker), landscape, and the phone's text size at 130 % on 360×640 and
+// 160 % on 390×844 (the browser's default font size, as the setting does).
 // Findings that are not failures (things to know, not bugs this release fixes) are printed as `finding`.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -23,8 +25,8 @@ const IOS_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebK
 const ANDROID_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const PHONES = {
   iphone: { name: 'iPhone 390×844', userAgent: IOS_UA, viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, ios: true, insets: { top: 47, bottom: 34, left: 0, right: 0 } },
-  se: { name: 'iPhone SE 375×667', userAgent: IOS_UA, viewport: { width: 375, height: 667 }, deviceScaleFactor: 3, ios: true, insets: { top: 20, bottom: 0, left: 0, right: 0 } },
   android: { name: 'Android 412×915', userAgent: ANDROID_UA, viewport: { width: 412, height: 915 }, deviceScaleFactor: 2.625, ios: false, insets: { top: 24, bottom: 16, left: 0, right: 0 } },
+  small: { name: 'Android 360×640', userAgent: ANDROID_UA, viewport: { width: 360, height: 640 }, deviceScaleFactor: 2, ios: false, insets: { top: 24, bottom: 0, left: 0, right: 0 } },
 };
 const live = process.argv.includes('--live');
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -32,13 +34,13 @@ let passed = 0, failed = 0;
 const findings = [];
 const finding = (text) => { findings.push(text); console.log(`finding: ${text}`); };
 
-async function phoneContext(phone, { dark = false, sw = false, landscape = false, standalone = false, fontScale = 1 } = {}) {
+async function phoneContext(phone, { dark = false, sw = false, landscape = false, standalone = false } = {}) {
   const viewport = landscape ? { width: phone.viewport.height, height: phone.viewport.width } : phone.viewport;
   const ctx = await browser.newContext({
     viewport, deviceScaleFactor: phone.deviceScaleFactor, isMobile: true, hasTouch: true, userAgent: phone.userAgent,
     colorScheme: dark ? 'dark' : 'light', locale: 'es-ES', reducedMotion: 'no-preference', serviceWorkers: sw ? 'allow' : 'block',
   });
-  await ctx.addInitScript(({ store, ios, standalone, fontScale }) => {
+  await ctx.addInitScript(({ store, ios, standalone }) => {
     if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem(`${store}.muted`, 'true'); }
     sessionStorage.setItem('economics-game.intro', '1'); // the intro has its own tests; here it would only delay every tap
     window.__shared = [];
@@ -49,8 +51,7 @@ async function phoneContext(phone, { dark = false, sw = false, landscape = false
       window.matchMedia = (q) => (/display-mode:\s*standalone/.test(q) ? { matches: true, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } : mm(q));
       if (ios) Object.defineProperty(navigator, 'standalone', { value: true });
     }
-    if (fontScale !== 1) document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = `${fontScale * 100}%`; });
-  }, { store: STORE, ios: phone.ios, standalone, fontScale });
+  }, { store: STORE, ios: phone.ios, standalone });
   return ctx;
 }
 
@@ -63,6 +64,8 @@ async function test(name, phone, opts, fn) {
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const cdp = await ctx.newCDPSession(page);
+  // The phone's text size: the browser's default font size, as the setting does (it reaches every size in rem and em).
+  if (opts.fontScale) await cdp.send('Page.setFontSizes', { fontSizes: { standard: Math.round(16 * opts.fontScale), fixed: Math.round(13 * opts.fontScale) } });
   const insets = opts.landscape ? { top: 0, bottom: 21, left: phone.insets.top, right: phone.insets.top } : phone.insets;
   let simulated = { top: 0, bottom: 0, left: 0, right: 0 }; // an older Chrome cannot simulate them: the checks then run with no insets
   await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets }).then(() => { simulated = insets; }).catch(() => { if (!findings.some((f) => f.includes('safe-area'))) finding('this Chrome cannot simulate safe-area insets: the inset checks ran without them'); });
@@ -72,7 +75,7 @@ async function test(name, phone, opts, fn) {
     passed++;
   } catch (e) {
     failed++;
-    console.error(`✗ ${name} · ${phone.name}${opts.dark ? ' dark' : ''}${opts.landscape ? ' landscape' : ''}\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}\n  ${(e.stack || '').split('\n').find((l) => l.includes('test-phone.mjs:')) || ''}`);
+    console.error(`✗ ${name} · ${phone.name}${opts.dark ? ' dark' : ''}${opts.landscape ? ' landscape' : ''}${opts.fontScale ? ` text ${opts.fontScale * 100} %` : ''}\n  ${e.message.split('\n').slice(0, 8).join('\n  ')}\n  ${(e.stack || '').split('\n').find((l) => l.includes('test-phone.mjs:')) || ''}`);
   }
   await ctx.close();
 }
@@ -109,7 +112,7 @@ if (live) {
       await page.goto(url);
       await page.locator('#grid .card').first().waitFor({ timeout: 15000 });
       await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 20000 });
-      const info = await page.evaluate(async () => ({ kit: window.Kit?.VERSION, eco: window.Eco?.VERSION, caches: await caches.keys(), modules: ['update', 'i18n', 'install', 'news', 'backup', 'season', 'secrets', 'intro'].filter((m) => window.Kit?.[m]) }));
+      const info = await page.evaluate(async () => ({ kit: window.Kit?.VERSION, eco: window.Eco?.VERSION, caches: (await caches.keys()).filter((k) => !k.endsWith('-speech')), modules: ['update', 'i18n', 'install', 'news', 'backup', 'season', 'secrets', 'intro'].filter((m) => window.Kit?.[m]) }));
       assert.equal(info.eco, VERSION, `the live app runs ${VERSION}`);
       assert.ok(info.kit, 'the kit is loaded');
       assert.deepEqual(info.caches, [`${ID}-${VERSION}`], 'the service worker controls the page with the new cache');
@@ -216,7 +219,7 @@ if (live) {
     });
   }
 
-  for (const phone of [PHONES.iphone, PHONES.android]) {
+  for (const phone of [PHONES.small, PHONES.iphone, PHONES.android]) {
     await test('landscape: nothing wider than the screen, nothing cut', phone, { landscape: true }, async (page, ctx, insets) => {
       await page.goto(U);
       await page.locator('#grid .card').first().waitFor();
@@ -235,8 +238,8 @@ if (live) {
     });
   }
 
-  for (const phone of [PHONES.se, PHONES.android]) {
-    await test('text 130 %: nothing wider than the screen, no text cut', phone, { fontScale: 1.3 }, async (page) => {
+  for (const [phone, fontScale] of [[PHONES.small, 1.3], [PHONES.iphone, 1.6]]) {
+    await test(`text ${fontScale * 100} %: nothing wider than the screen, no text cut`, phone, { fontScale }, async (page) => {
       await page.goto(U);
       await page.locator('#grid .card').first().waitFor();
       await fits(page, HUB, 'hub');
@@ -250,7 +253,7 @@ if (live) {
       await page.locator('.ans').first().waitFor();
       await fits(page, ['.stake', '.qcard', '.qtext', '.ans', '.lifelines', '#cash-btn'], 'question');
       const off = await below(page, ['.ans', '#cash-btn']);
-      if (off) finding(`${phone.name} text 130 %: ${off} of the answers and Cash out are below the fold`);
+      if (off) finding(`${phone.name} text ${Math.round(fontScale * 100)} %: ${off} of the answers and Cash out are below the fold (bigger text may scroll down)`);
       await page.goto(MUSIC);
       await fits(page, ['.top', '.panel', '#play', '.toggles .btn', '.layers li'], 'music room');
     });

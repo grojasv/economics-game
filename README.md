@@ -17,6 +17,7 @@
 ## What it does
 
 - **Cash Out?**, the first game: 15 questions, the prize doubles at every step, and you decide when to stop.
+- **Duro hosts it out loud:** he greets you, reads each question, cheers or groans at your answer and sees you off. Recorded in Spanish, your phone's voice in Catalan and English, one button to mute.
 - **Three helps:** 50:50, a hint from Duro, and a vote from the market (which can be wrong).
 - **Learn as you play.** Each answer comes with a short explanation, from 150 questions based on the Spanish Bachillerato economics syllabus.
 - **Play against your friends** with a ranking on your phone and a share card with a "beat me" link.

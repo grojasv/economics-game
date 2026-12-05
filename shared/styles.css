@@ -86,6 +86,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.01e
   position: absolute; top: -2px; right: -2px; width: 12px; height: 12px; border-radius: 50%;
   background: var(--red-ink); border: 2px solid var(--paper);
 }
+.kit-dot { background: var(--red-ink); } /* the kit footer's unseen-news dot (kit.css draws it), in the app's red */
 
 /* ---------- mascot host ---------- */
 [data-host] { cursor: pointer; display: inline-block; transform-origin: 50% 90%; }
@@ -95,6 +96,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.01e
 [data-host] .eyes { transform-origin: 100px 98px; transform-box: view-box; transition: transform .07s; }
 [data-host] .eyes.blink { transform: scaleY(.1); }
 [data-host] .pupil { transition: transform .25s ease-out; }
+/* While Duro speaks (shared/audio.js puts .talking on body) his mouth moves. */
+body.talking [data-host] .duro-mouth { transform-origin: 100px 132px; transform-box: view-box; animation: talk .18s ease-in-out infinite alternate; }
+@keyframes talk { to { transform: scaleY(1.9); } }
 [data-host].hop { animation: hop .55s cubic-bezier(.3, 1.6, .5, 1); }
 [data-host].flip { animation: flip .8s ease-in-out; }
 [data-host].wobble { animation: wobble .5s ease-in-out; }

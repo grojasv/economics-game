@@ -54,12 +54,14 @@ Decisions agreed with Guille on 2026-11-14 are marked ✅. Defaults I picked are
 | E | Retos actuales | ECO-E, EEAE-A2 |
 
 ## Screens
-1. **Start:** title, Duro, *Play*, *Ranking*, settings (timer, sound), and the challenge banner if opened from a shared link.
+1. **Start:** title, Duro, *Play*, *Ranking*, settings (timer, Duro reads the questions aloud, sound, Duro's voice), and the challenge banner if opened from a shared link.
 2. **Question:** the ladder on the side (on a phone, a compact strip on top), the question, 4 answers, the lifelines, the timer, and *Cash out (X €)*.
 3. **Explanation:** right or wrong, the why, the tag, then *Next*.
 4. **End:** the prize, a name field, *Save and share*, and *Play again*.
 5. **Ranking:** top 10 on this device.
 
-Must work at 320 px with the answers and the main button on screen without scrolling.
+Must work at 360×640 (the RV Labs floor; 640×360 sideways) with the question, the answers and the main button on screen without scrolling.
 
-While a run is on (question, explanation, end screen) the quiz holds the kit's busy flag (`Eco.setBusy(true, 'quiz')`): a new version waits to reload and Duro's secrets stay quiet until the start screen. The ranking (`eco.quiz.scores`), the last name (`eco.quiz.name`) and the timer setting (`eco.quiz.timer`) are part of the hub's *Your data* backup.
+**Duro, the host, out loud** (`games/quiz/lines.js`, recorded in Spanish, the phone's voice in Catalan and English): a greeting when a run starts, the step and its prize, the question (unless *Duro reads the questions aloud* is off), a reaction to a right answer (another at a safety net and at the top), a wrong one and the clock running out, a line for each help (with Ask Duro he says the hint), a line when you cash out, and one at the end (the top, the safety net, empty-handed). Each line cuts the one before. The sound button mutes it with the music and the sounds.
+
+While a run is on (question, explanation, end screen) the quiz holds the kit's busy flag (`Eco.setBusy(true, 'quiz')`): a new version waits to reload and Duro's secrets stay quiet until the start screen. The ranking (`eco.quiz.scores`), the last name (`eco.quiz.name`) the timer setting (`eco.quiz.timer`) and the read-aloud setting (`eco.quiz.read`) are part of the hub's *Your data* backup.

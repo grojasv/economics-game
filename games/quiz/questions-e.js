@@ -5,6 +5,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "e-01", cat: "E", tier: 1, src: "ECO-E",
     topic: { es: "Economía circular", ca: "Economia circular", en: "Circular economy" },
     q: { es: "¿Qué tres «R» resumen la economía circular?", ca: "Quines tres «R» resumeixen l'economia circular?", en: "Which three 'Rs' sum up the circular economy?" },
+    sayEs: "¿Qué tres erres resumen la economía circular?",
     options: [
       { es: "Reducir, reutilizar, reciclar", ca: "Reduir, reutilitzar, reciclar", en: "Reduce, reuse, recycle" },
       { es: "Recaudar, redistribuir, regular", ca: "Recaptar, redistribuir, regular", en: "Raise, redistribute, regulate" },
@@ -18,6 +19,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "e-02", cat: "E", tier: 1, src: "ECO-E",
     topic: { es: "Objetivos de Desarrollo Sostenible", ca: "Objectius de Desenvolupament Sostenible", en: "Sustainable Development Goals" },
     q: { es: "¿Cuántos Objetivos de Desarrollo Sostenible (ODS) aprobó la ONU?", ca: "Quants Objectius de Desenvolupament Sostenible (ODS) va aprovar l'ONU?", en: "How many Sustainable Development Goals (SDGs) did the UN adopt?" },
+    sayEs: "¿Cuántos Objetivos de Desarrollo Sostenible aprobó la onu?",
     options: [
       { es: "17", ca: "17", en: "17" },
       { es: "8", ca: "8", en: "8" },
@@ -31,6 +33,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "e-03", cat: "E", tier: 1, src: "EEAE-A1",
     topic: { es: "Agenda 2030", ca: "Agenda 2030", en: "2030 Agenda" },
     q: { es: "Los ODS forman parte de una agenda internacional. ¿Qué año lleva en su nombre?", ca: "Els ODS formen part d'una agenda internacional. Quin any porta en el nom?", en: "The SDGs are part of an international agenda. Which year is in its name?" },
+    sayEs: "Los Objetivos de Desarrollo Sostenible forman parte de una agenda internacional. ¿Qué año lleva en su nombre?",
     options: [
       { es: "2030", ca: "2030", en: "2030" },
       { es: "2020", ca: "2020", en: "2020" },
@@ -39,6 +42,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     ],
     why: { es: "Los 17 ODS forman la Agenda 2030, aprobada en 2015: los países se comprometen a alcanzarlos en unos 15 años.", ca: "Els 17 ODS formen l'Agenda 2030, aprovada el 2015: els països es comprometen a assolir-los en uns 15 anys.", en: "The 17 SDGs make up the 2030 Agenda, adopted in 2015: countries commit to reaching them within about 15 years." },
     hint: { es: "Su nombre es una fecha meta a medio plazo, fijada al aprobar los ODS.", ca: "El nom és una data objectiu a mitjà termini, fixada en aprovar els ODS.", en: "Its name is a medium-term target date, set when the SDGs were adopted." },
+    hintSayEs: "Su nombre es una fecha meta a medio plazo, fijada al aprobar los objetivos.",
   },
   {
     id: "e-04", cat: "E", tier: 1, src: "EEAE-A2",
@@ -269,6 +273,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "e-21", cat: "E", tier: 3, src: "ECO-E",
     topic: { es: "Tasa de dependencia", ca: "Taxa de dependència", en: "Dependency ratio" },
     q: { es: "Un país tiene 30 millones de personas de 16 a 64 años y 9 millones de 65 o más. ¿Tasa de dependencia de mayores?", ca: "Un país té 30 milions de persones de 16 a 64 anys i 9 milions de 65 o més. Taxa de dependència de la gent gran?", en: "A country has 30 million people aged 16–64 and 9 million aged 65+. What is the old-age dependency ratio?" },
+    sayEs: "Un país tiene treinta millones de personas de dieciséis a sesenta y cuatro años y nueve millones de sesenta y cinco o más. ¿Cuál es su tasa de dependencia de mayores?",
     options: [
       { es: "30 %", ca: "30 %", en: "30%" },
       { es: "23 %", ca: "23 %", en: "23%" },
@@ -308,6 +313,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "e-24", cat: "E", tier: 3, src: "ECO-E",
     topic: { es: "Comercio de emisiones", ca: "Comerç d'emissions", en: "Emissions trading" },
     q: { es: "En un mercado de derechos de emisión, ¿qué le conviene a una empresa que puede reducir CO₂ por menos de lo que vale el derecho?", ca: "En un mercat de drets d'emissió, què li convé a una empresa que pot reduir CO₂ per menys del que val el dret?", en: "Under emissions trading, what pays for a firm that can cut CO₂ for less than the permit price?" },
+    sayEs: "En un mercado de derechos de emisión, ¿qué le conviene a una empresa que puede reducir ce o dos por menos de lo que vale el derecho?",
     options: [
       { es: "Reducir y vender los derechos que sobran", ca: "Reduir i vendre els drets que li sobren", en: "Cut and sell its spare permits" },
       { es: "Comprar más derechos para emitir más", ca: "Comprar més drets per emetre més", en: "Buy more permits to emit more" },
@@ -321,6 +327,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "e-25", cat: "E", tier: 3, src: "ECO-E",
     topic: { es: "Precio del carbono", ca: "Preu del carboni", en: "Carbon pricing" },
     q: { es: "Hay un impuesto de 50 € por tonelada de CO₂. Una empresa puede evitar 100 t a 30 €/t. ¿Qué le conviene?", ca: "Hi ha un impost de 50 € per tona de CO₂. Una empresa pot evitar 100 t a 30 €/t. Què li convé?", en: "There is a tax of €50 per tonne of CO₂. A firm can avoid 100 t at €30/t. What should it do?" },
+    sayEs: "Hay un impuesto de cincuenta euros por tonelada de ce o dos. Una empresa puede evitar cien toneladas a treinta euros la tonelada. ¿Qué le conviene?",
     options: [
       { es: "Reducir: ahorra 2.000 €", ca: "Reduir: estalvia 2.000 €", en: "Cut: it saves €2,000" },
       { es: "Pagar el impuesto: ahorra 2.000 €", ca: "Pagar l'impost: estalvia 2.000 €", en: "Pay the tax: it saves €2,000" },
@@ -386,6 +393,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: "e-30", cat: "E", tier: 3, src: "ECO-E",
     topic: { es: "Desigualdad", ca: "Desigualtat", en: "Inequality" },
     q: { es: "El índice de Gini de un país pasa de 0,35 a 0,30. ¿Qué indica?", ca: "L'índex de Gini d'un país passa de 0,35 a 0,30. Què indica?", en: "A country's Gini index falls from 0.35 to 0.30. What does it show?" },
+    sayEs: "El índice de Gini de un país pasa de cero coma treinta y cinco a cero coma treinta. ¿Qué indica?",
     options: [
       { es: "La renta se reparte de forma más igual", ca: "La renda es reparteix de manera més igual", en: "Income is shared more equally" },
       { es: "La desigualdad ha aumentado", ca: "La desigualtat ha augmentat", en: "Inequality has risen" },
@@ -394,5 +402,6 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     ],
     why: { es: "El Gini va de 0 (todos tienen la misma renta) a 1 (una persona lo tiene todo). Si baja, la distribución es más igualitaria; no dice nada del nivel de renta media.", ca: "El Gini va de 0 (tothom té la mateixa renda) a 1 (una persona ho té tot). Si baixa, la distribució és més igualitària; no diu res del nivell de renda mitjana.", en: "The Gini runs from 0 (everyone has the same income) to 1 (one person has it all). If it falls, distribution is more equal; it says nothing about average income." },
     hint: { es: "Recuerda qué significan los extremos 0 y 1 del índice.", ca: "Recorda què signifiquen els extrems 0 i 1 de l'índex.", en: "Remember what the 0 and 1 ends of the index mean." },
+    hintSayEs: "Recuerda qué significan los extremos cero y uno del índice.",
   },
 ]);

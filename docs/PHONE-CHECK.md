@@ -8,3 +8,4 @@
 7. **Larger text** (Settings → Display → Text size, both phones): nothing cut, the answers and Cash out still fit.
 8. **Sound:** the music starts only after a tap and follows the mute button and the silent switch.
 9. **Secrets and costume:** five quick taps on Duro; a long press on the version (no text selection pops up); his hat in light, dark and the intro.
+10. **Duro's voice:** after Play he greets you, announces the step and reads the question in his recorded Spanish voice while the music dips; 🔇 stops him at once; in Catalan or English the phone's voice reads; with no network the clips already downloaded still play.

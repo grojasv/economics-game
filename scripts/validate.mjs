@@ -2,11 +2,13 @@
 // In the style of the RV Labs skeleton's validate.mjs, adapted to this hub (shared/app.js, games/, news.js, games.js).
 // - every { es, ca, en } string in the scripts and the pages' inline scripts has all three languages, in that order
 // - the quiz's question bank (games/quiz/questions-*.js): ids, categories, tiers, syllabus tags, four options, all three languages
+// - what Duro says aloud: games/quiz/lines.js has every pool in three languages, the 15 steps; a Spanish question or hint written
+//   with figures or symbols the recorded voice would misread ("1.000 €", "4 %", "PIB") has a spoken form (sayEs, hintSayEs)
 // - games.js and news.js are well formed
 // - one version in shared/app.js, the newest CHANGELOG.md entry and the service worker's cache name economics-game-<version>
 // - every file in the service worker's PRECACHE exists, and every local file a page loads is in PRECACHE
 // - index.html has the tags in the skeleton's docs/CONVENTIONS.md, and icons/og.png is 1200 × 630
-// Duro does not speak (no spoken lines, no text-to-speech), so the skeleton's spoken-line rules have nothing to check here.
+// The recordings themselves are checked by node kit/tools/speech.mjs --check (in npm test).
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -62,6 +64,22 @@ for (const q of BANK) {
   }
   count[`${q.cat}${q.tier}`] = (count[`${q.cat}${q.tier}`] || 0) + 1;
 }
+// What Duro reads aloud. In Spanish it is recorded sentence by sentence: "1.000" would be cut at its dot into two sentences,
+// and "€", "%" or capital letters are read badly, so those texts carry a spoken form written out in words.
+const unspeakable = (t) => /\d\.\d|[€%$\/₂]|\b[A-ZÁÉÍÓÚ]{2,}\b|«[A-Z]»|\+/.test(t);
+for (const q of BANK) {
+  for (const [k, say] of [['q', 'sayEs'], ['hint', 'hintSayEs']]) {
+    if (q[say] != null && (typeof q[say] !== 'string' || /\d|[€%$\/₂]/.test(q[say]))) err(`question ${q.id} ${say}: write the spoken form in words, with no figures or symbols`);
+    if (q[say] == null && q[k] && unspeakable(q[k].es || '')) err(`question ${q.id} ${k}: the Spanish has figures or symbols the voice misreads; add ${say} (the same text in words)`);
+  }
+}
+const LINES = (() => { const c = vm.createContext({ window: {}, self: {} }); vm.runInContext(read('games/quiz/lines.js'), c); return c.self.ECO_LINES; })() || {};
+for (const k of ['greet', 'step', 'risk', 'right', 'safe', 'top', 'wrong', 'timeUp', 'fifty', 'hint', 'market', 'cash', 'win', 'fall', 'zero']) {
+  if (!Array.isArray(LINES[k]) || !LINES[k].length) err(`games/quiz/lines.js: no ${k} lines`);
+  else LINES[k].forEach((l, i) => { tri(l, `lines ${k} ${i + 1}`); if (/\d/.test(l.es || '')) err(`lines ${k} ${i + 1}: numbers in words, so the voice says them right`); });
+}
+if ((LINES.step || []).length !== 15) err('games/quiz/lines.js: step needs one line per step (15)');
+
 // A run takes 5 questions of each tier and mixes all five categories.
 for (const t of TIERS) {
   if (BANK.filter((q) => q.tier === t).length < 5) err(`question bank: fewer than 5 questions of tier ${t}`);

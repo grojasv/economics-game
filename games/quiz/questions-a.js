@@ -44,6 +44,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: 'a-04', cat: 'A', tier: 1, src: 'ECO-A',
     topic: { es: "Inflación y ahorro", ca: "Inflació i estalvi", en: "Inflation and savings" },
     q: { es: "Guardas 1.000 € en un cajón durante un año y la inflación es del 4 %. ¿Qué ocurre?", ca: "Guardes 1.000 € en un calaix durant un any i la inflació és del 4 %. Què passa?", en: "You keep €1,000 in a drawer for a year and inflation is 4%. What happens?" },
+    sayEs: "Guardas mil euros en un cajón durante un año y la inflación es del cuatro por ciento. ¿Qué ocurre?",
     options: [
       { es: "Con ese dinero puedes comprar menos", ca: "Amb aquests diners pots comprar menys", en: "That money buys you less" },
       { es: "Ahora tienes 1.040 €", ca: "Ara tens 1.040 €", en: "You now have €1,040" },
@@ -202,6 +203,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: 'a-16', cat: 'A', tier: 2, src: 'ECO-A',
     topic: { es: "Euríbor", ca: "Euríbor", en: "Euribor" },
     q: { es: "Muchas hipotecas variables en España se calculan como «Euríbor + diferencial». ¿Qué es el Euríbor?", ca: "Moltes hipoteques variables a Espanya es calculen com a «Euríbor + diferencial». Què és l'Euríbor?", en: "Many variable mortgages in Spain are priced as \"Euribor + margin\". What is Euribor?" },
+    sayEs: "Muchas hipotecas variables en España se calculan como «Euríbor más diferencial». ¿Qué es el Euríbor?",
     options: [
       { es: "Un tipo de referencia entre bancos", ca: "Un tipus de referència entre bancs", en: "A benchmark interbank interest rate" },
       { es: "El tipo que cada banco fija a su gusto", ca: "El tipus que cada banc fixa al seu gust", en: "A rate each bank sets as it likes" },
@@ -215,6 +217,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: 'a-17', cat: 'A', tier: 2, src: 'EEAE-A2',
     topic: { es: "Aversión a las pérdidas", ca: "Aversió a les pèrdues", en: "Loss aversion" },
     q: { es: "Para la mayoría, perder 100 € duele más de lo que alegra ganar 100 €. ¿Cómo se llama este sesgo?", ca: "Per a la majoria, perdre 100 € fa més mal del que alegra guanyar-ne 100. Com es diu aquest biaix?", en: "For most people, losing €100 hurts more than winning €100 pleases. What is this bias called?" },
+    sayEs: "Para la mayoría, perder cien euros duele más de lo que alegra ganar cien euros. ¿Cómo se llama este sesgo?",
     options: [
       { es: "Aversión a las pérdidas", ca: "Aversió a les pèrdues", en: "Loss aversion" },
       { es: "Efecto anclaje", ca: "Efecte d'ancoratge", en: "Anchoring" },
@@ -228,6 +231,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: 'a-18', cat: 'A', tier: 2, src: 'EEAE-A2',
     topic: { es: "Efecto anclaje", ca: "Efecte d'ancoratge", en: "Anchoring" },
     q: { es: "Una etiqueta dice «Antes 200 €, ahora 120 €» y Marc lo ve como una ganga sin comparar precios. ¿Qué sesgo actúa?", ca: "Una etiqueta diu «Abans 200 €, ara 120 €» i en Marc ho veu com una ganga sense comparar preus. Quin biaix hi actua?", en: "A tag says \"Was €200, now €120\" and Marc sees a bargain without comparing prices. Which bias is at work?" },
+    sayEs: "Una etiqueta dice «Antes doscientos euros, ahora ciento veinte euros» y Marc lo ve como una ganga sin comparar precios. ¿Qué sesgo actúa?",
     options: [
       { es: "Efecto anclaje", ca: "Efecte d'ancoratge", en: "Anchoring" },
       { es: "Aversión a las pérdidas", ca: "Aversió a les pèrdues", en: "Loss aversion" },
@@ -269,6 +273,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: 'a-21', cat: 'A', tier: 3, src: 'ECO-A',
     topic: { es: "Interés compuesto", ca: "Interès compost", en: "Compound interest" },
     q: { es: "Ana deposita 1.000 € al 10 % anual con interés compuesto. ¿Cuánto tendrá al cabo de 2 años?", ca: "L'Ana diposita 1.000 € al 10 % anual amb interès compost. Quant tindrà al cap de 2 anys?", en: "Ana deposits €1,000 at 10% a year with compound interest. How much will she have after 2 years?" },
+    sayEs: "Ana deposita mil euros al diez por ciento anual con interés compuesto. ¿Cuánto tendrá al cabo de dos años?",
     options: [
       { es: "1.210 €", ca: "1.210 €", en: "€1,210" },
       { es: "1.200 €", ca: "1.200 €", en: "€1,200" },
@@ -277,11 +282,13 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     ],
     why: { es: "Año 1: 1.000 × 1,10 = 1.100 €. Año 2: 1.100 × 1,10 = 1.210 €. Los intereses también generan intereses; con interés simple serían 1.200 €.", ca: "Any 1: 1.000 × 1,10 = 1.100 €. Any 2: 1.100 × 1,10 = 1.210 €. Els interessos també generen interessos; amb interès simple serien 1.200 €.", en: "Year 1: 1,000 × 1.10 = €1,100. Year 2: 1,100 × 1.10 = €1,210. Interest earns interest too; simple interest would give €1,200." },
     hint: { es: "El segundo año el 10 % se calcula sobre más dinero.", ca: "El segon any el 10 % es calcula sobre més diners.", en: "In year two, the 10% applies to a bigger amount." },
+    hintSayEs: "El segundo año el diez por ciento se calcula sobre más dinero.",
   },
   {
     id: 'a-22', cat: 'A', tier: 3, src: 'ECO-A',
     topic: { es: "Tipo de interés real", ca: "Tipus d'interès real", en: "Real interest rate" },
     q: { es: "La cuenta de Marc le da un 3 % anual y la inflación es del 5 %. ¿Qué pasa con su poder adquisitivo?", ca: "El compte d'en Marc li dona un 3 % anual i la inflació és del 5 %. Què passa amb el seu poder adquisitiu?", en: "Marc's account pays 3% a year and inflation is 5%. What happens to his purchasing power?" },
+    sayEs: "La cuenta de Marc le da un tres por ciento anual y la inflación es del cinco por ciento. ¿Qué pasa con su poder adquisitivo?",
     options: [
       { es: "Baja, aproximadamente un 2 %", ca: "Baixa, aproximadament un 2 %", en: "It falls by about 2%" },
       { es: "Sube un 3 %", ca: "Puja un 3 %", en: "It rises by 3%" },
@@ -308,6 +315,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: 'a-24', cat: 'A', tier: 3, src: 'EEAE-A1',
     topic: { es: "Coste de oportunidad", ca: "Cost d'oportunitat", en: "Opportunity cost" },
     q: { es: "Laia paga 100 € por un curso de 3 horas en las que podría trabajar a 15 €/h. Con el coste de oportunidad, ¿cuánto le cuesta?", ca: "La Laia paga 100 € per un curs de 3 hores en què podria treballar a 15 €/h. Amb el cost d'oportunitat, quant li costa?", en: "Laia pays €100 for a 3-hour course; she could work those hours at €15/h. Counting opportunity cost, what does it cost her?" },
+    sayEs: "Laia paga cien euros por un curso de tres horas en las que podría trabajar a quince euros la hora. Con el coste de oportunidad, ¿cuánto le cuesta?",
     options: [
       { es: "145 €", ca: "145 €", en: "€145" },
       { es: "100 €", ca: "100 €", en: "€100" },
@@ -334,6 +342,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: 'a-26', cat: 'A', tier: 3, src: 'EEAE-A2',
     topic: { es: "Falacia del coste hundido", ca: "Fal·làcia del cost enfonsat", en: "Sunk cost fallacy" },
     q: { es: "Jordi pagó 50 € por un concierto; no se puede devolver ni revender. Ese día está enfermo y prefiere descansar. ¿Qué es racional?", ca: "En Jordi va pagar 50 € per un concert; no es pot tornar ni revendre. Aquell dia està malalt i prefereix descansar. Què és racional?", en: "Jordi paid €50 for a concert; no refunds or resale. On the day he is ill and would rather rest. What is the rational choice?" },
+    sayEs: "Jordi pagó cincuenta euros por un concierto; no se puede devolver ni revender. Ese día está enfermo y prefiere descansar. ¿Qué es racional?",
     options: [
       { es: "Quedarse: los 50 € ya no vuelven", ca: "Quedar-se: els 50 € ja no tornen", en: "Stay home: the €50 is gone anyway" },
       { es: "Ir, para no desperdiciar los 50 €", ca: "Anar-hi, per no malbaratar els 50 €", en: "Go, so the €50 is not wasted" },

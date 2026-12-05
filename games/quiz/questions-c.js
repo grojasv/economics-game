@@ -4,6 +4,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-01', cat: 'C', tier: 1, src: 'ECO-C',
     topic: { es: "PIB", ca: "PIB", en: "GDP" },
+    sayEs: "¿Qué mide el producto interior bruto de un país?",
     q: {
       es: "¿Qué mide el producto interior bruto (PIB) de un país?",
       ca: "Què mesura el producte interior brut (PIB) d'un país?",
@@ -281,6 +282,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-12', cat: 'C', tier: 2, src: 'ECO-C',
     topic: { es: "Desarrollo", ca: "Desenvolupament", en: "Development" },
+    sayEs: "¿Qué tres dimensiones combina el índice de desarrollo humano?",
     q: {
       es: "¿Qué tres dimensiones combina el índice de desarrollo humano (IDH)?",
       ca: "Quines tres dimensions combina l'índex de desenvolupament humà (IDH)?",
@@ -306,6 +308,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-13', cat: 'C', tier: 2, src: 'ECO-C',
     topic: { es: "Unión Europea", ca: "Unió Europea", en: "European Union" },
+    sayEs: "¿Cuál de estas es una de las cuatro libertades del mercado único de la Unión Europea?",
     q: {
       es: "¿Cuál de estas es una de las cuatro libertades del mercado único de la UE?",
       ca: "Quina d'aquestes és una de les quatre llibertats del mercat únic de la UE?",
@@ -356,6 +359,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-15', cat: 'C', tier: 2, src: 'ECO-C',
     topic: { es: "Proteccionismo", ca: "Proteccionisme", en: "Protectionism" },
+    sayEs: "Un país solo deja entrar diez mil coches extranjeros al año. ¿Qué herramienta proteccionista es?",
     q: {
       es: "Un país solo deja entrar 10.000 coches extranjeros al año. ¿Qué herramienta proteccionista es?",
       ca: "Un país només deixa entrar 10.000 cotxes estrangers l'any. Quina eina proteccionista és?",
@@ -406,6 +410,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-17', cat: 'C', tier: 2, src: 'ECO-C',
     topic: { es: "Dinero", ca: "Diner", en: "Money" },
+    sayEs: "¿Por qué tiene valor el dinero fiduciario, como un billete de veinte euros?",
     q: {
       es: "¿Por qué tiene valor el dinero fiduciario, como un billete de 20 €?",
       ca: "Per què té valor el diner fiduciari, com un bitllet de 20 €?",
@@ -431,6 +436,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-18', cat: 'C', tier: 2, src: 'ECO-C',
     topic: { es: "Distribución de la renta", ca: "Distribució de la renda", en: "Income distribution" },
+    sayEs: "Si el coeficiente de Gini de un país vale cero, ¿qué significa?",
     q: {
       es: "Si el coeficiente de Gini de un país vale 0, ¿qué significa?",
       ca: "Si el coeficient de Gini d'un país val 0, què vol dir?",
@@ -508,6 +514,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-21', cat: 'C', tier: 3, src: 'ECO-C',
     topic: { es: "Mercado de trabajo", ca: "Mercat de treball", en: "Labour market" },
+    sayEs: "Una población activa de doscientas personas tiene treinta en paro. ¿Cuál es la tasa de paro?",
     q: {
       es: "Una población activa de 200 personas tiene 30 en paro. ¿Cuál es la tasa de paro?",
       ca: "Una població activa de 200 persones en té 30 a l'atur. Quina és la taxa d'atur?",
@@ -533,6 +540,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-22', cat: 'C', tier: 3, src: 'ECO-C',
     topic: { es: "Mercado de trabajo", ca: "Mercat de treball", en: "Labour market" },
+    sayEs: "Hay mil personas en edad de trabajar: seiscientas activas y quinientas cuarenta ocupadas. ¿Cuál es la tasa de actividad?",
     q: {
       es: "Hay 1.000 personas en edad de trabajar: 600 activas y 540 ocupadas. ¿Cuál es la tasa de actividad?",
       ca: "Hi ha 1.000 persones en edat de treballar: 600 actives i 540 ocupades. Quina és la taxa d'activitat?",
@@ -558,6 +566,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-23', cat: 'C', tier: 3, src: 'ECO-C',
     topic: { es: "PIB", ca: "PIB", en: "GDP" },
+    sayEs: "¿Cuál de estas operaciones suma al pib de este año?",
     q: {
       es: "¿Cuál de estas operaciones suma al PIB de este año?",
       ca: "Quina d'aquestes operacions suma al PIB d'aquest any?",
@@ -583,6 +592,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-24', cat: 'C', tier: 3, src: 'ECO-C',
     topic: { es: "PIB", ca: "PIB", en: "GDP" },
+    sayEs: "Un molino vende harina a una panadería por cuarenta euros y esta vende el pan por cien euros. ¿Cuánto suma al pib?",
     q: {
       es: "Un molino vende harina a una panadería por 40 € y esta vende el pan por 100 €. ¿Cuánto suma al PIB?",
       ca: "Un molí ven farina a un forn per 40 € i el forn ven el pa per 100 €. Quant suma al PIB?",
@@ -608,6 +618,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-25', cat: 'C', tier: 3, src: 'ECO-C',
     topic: { es: "PIB nominal y real", ca: "PIB nominal i real", en: "Nominal and real GDP" },
+    sayEs: "El pib nominal crece un cinco por ciento en un año y los precios suben un tres por ciento. ¿Cuánto crece, aproximadamente, el pib real?",
     q: {
       es: "El PIB nominal crece un 5 % en un año y los precios suben un 3 %. ¿Cuánto crece, aproximadamente, el PIB real?",
       ca: "El PIB nominal creix un 5 % en un any i els preus pugen un 3 %. Quant creix, aproximadament, el PIB real?",
@@ -624,6 +635,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
       ca: "El PIB real descompta la pujada de preus: 5 % − 3 % ≈ 2 %. Només aquest 2 % és augment de la producció; la resta és inflació.",
       en: "Real GDP strips out price rises: 5% − 3% ≈ 2%. Only that 2% is extra output; the rest is inflation.",
     },
+    hintSayEs: "El pib real mide cantidades, sin el efecto de los precios.",
     hint: {
       es: "El PIB real mide cantidades, sin el efecto de los precios.",
       ca: "El PIB real mesura quantitats, sense l'efecte dels preus.",
@@ -633,6 +645,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-26', cat: 'C', tier: 3, src: 'ECO-C',
     topic: { es: "Comercio internacional", ca: "Comerç internacional", en: "International trade" },
+    sayEs: "En una hora, el productor a produce diez telas o cinco vinos, y el productor be, cuatro telas o cuatro vinos. ¿Quién debería especializarse en vino?",
     q: {
       es: "En una hora, A produce 10 telas o 5 vinos, y B, 4 telas o 4 vinos. ¿Quién debería especializarse en vino?",
       ca: "En una hora, A produeix 10 teles o 5 vins, i B, 4 teles o 4 vins. Qui s'hauria d'especialitzar en vi?",
@@ -649,6 +662,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
       ca: "Un vi li costa a A 2 teles i a B només 1. B té avantatge comparatiu en vi, encara que A tingui avantatge absolut en tots dos béns.",
       en: "One wine costs A 2 cloths but costs B only 1. B has the comparative advantage in wine, even though A has the absolute advantage in both.",
     },
+    hintSayEs: "Compara el coste de oportunidad de un vino para el productor a y para el productor be.",
     hint: {
       es: "Compara el coste de oportunidad de un vino para A y para B.",
       ca: "Compara el cost d'oportunitat d'un vi per a A i per a B.",
@@ -683,6 +697,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'c-28', cat: 'C', tier: 3, src: 'ECO-C',
     topic: { es: "Creación de dinero", ca: "Creació de diner", en: "Money creation" },
+    sayEs: "Coeficiente de reserva del diez por ciento. Entra un depósito nuevo de mil euros. Contándolo, ¿a cuánto pueden llegar como máximo los depósitos?",
     q: {
       es: "Coeficiente de reserva del 10 %. Entra un depósito nuevo de 1.000 €. Contándolo, ¿a cuánto pueden llegar como máximo los depósitos?",
       ca: "Coeficient de reserva del 10 %. Entra un dipòsit nou de 1.000 €. Comptant-lo, fins a quant poden arribar com a màxim els dipòsits?",
