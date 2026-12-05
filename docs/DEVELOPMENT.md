@@ -6,10 +6,12 @@
 
 ```
 index.html           hub (with Duro's intro, once per app open)
+app.json             what the app is: id, names, colours, URL, storage prefix eco, Duro's costume (kit/tools/app-json.mjs)
+kit/                 the RV Labs kit, vendored from the skeleton: never edit it here (see below)
 games.js             game catalogue shown on the hub (ECO_GAMES)
 news.js              player-facing "What's new" (ECO_NEWS)
 CHANGELOG.md         technical changelog (SemVer)
-shared/app.js        language, mascot Duro, animations, toast, PWA install + update check (window.Eco)
+shared/app.js        mascot Duro, animations, toast, and the kit set up for every page: storage, language, updates, costumes, secrets (window.Eco)
 shared/audio.js      music and sound effects (window.EcoAudio)
 shared/styles.css    tokens (paper & ink, dark mode), buttons, mascot animations, sheet, toast
 sw.js                service worker (offline cache economics-game-<version>)
@@ -22,9 +24,29 @@ docs/curriculum.md   official sources for game content (3 Bachillerato economics
 docs/quiz-spec.md    the quiz's spec
 docs/mascot.svg      Duro, standalone (for the README)
 docs/phones.png      README screenshots
-scripts/             dev tooling (Node + Chrome): validate.mjs, test-browser.mjs, make-icons.mjs, serve.mjs
+scripts/             dev tooling (Node + Chrome): validate.mjs, test.mjs, test-browser.mjs, test-phone.mjs, make-icons.mjs, serve.mjs
+docs/PHONE-CHECK.md  what only a real phone can confirm
+.github/workflows/   test.yml (the skeleton's): the kit check and npm test on every push
 package.json         dev tooling only (playwright-core); the app itself has no dependencies
 ```
+
+## The RV Labs kit
+
+`kit/` holds the parts every RV Labs app shares, as plain scripts with one global `Kit` (the guide is `docs/KIT.md` in the skeleton, github.com/grojasv/rvlabs-skeleton). This app uses:
+
+| Module | Where | What it does here |
+|---|---|---|
+| `core.js` | every page | `Kit.config`, `Kit.store('eco')` (= `Eco.store`), `Kit.sheet` |
+| `i18n.js` | every page | the language (`eco.lang`), the ES/CA/EN switch |
+| `update.js` | every page | registers `sw.js`, checks on return, reloads once, never while a game is busy |
+| `season.js` | every page | Duro's costume of the day (`app.json` `costume`, `svg.duro`) |
+| `secrets.js` | every page | five taps on Duro, the Konami code, a long press on the hub's version |
+| `intro.js` | hub `<head>` | decides the intro before the first paint; `Kit.intro.play` draws Duro's toss |
+| `install.js`, `news.js`, `backup.js` | hub | the install box, What's new (`news.js` at the root is its data), *Your data* |
+
+The footer (`kit/footer.js`) is not used: the hub keeps its own footer, with the changelog and music room links the kit's line has no place for.
+
+To update the kit: in the skeleton, `node scripts/sync.mjs ../economics-game`, then bump the version, run `npm test` and look at the app. Never edit `kit/` here. `app.json`: edit it, then `node kit/tools/app-json.mjs --write`. Costumes: `node kit/tools/costumes.mjs --out costumes.png` draws Duro in every season, light and dark (look at it; do not commit it).
 
 ## Run locally
 
@@ -43,13 +65,17 @@ npm test
 
 `scripts/validate.mjs` checks, without a browser: one version in `shared/app.js`, the newest `CHANGELOG.md` entry and the cache name; every file in `PRECACHE` exists and every local file a page loads is in it; every `{ es, ca, en }` string has all three languages; the quiz's questions (ids, categories, tiers, syllabus tags, four options); `games.js` and `news.js`; the tags in `index.html` and the manifest.
 
-`scripts/test-browser.mjs` runs the app in real Chrome: the intro, the language switch, the hub, the quiz, the music room, the service worker (update and offline), and every screen at 320×568 and 390×844 in light and dark. Any page error fails it. Pass words of a test's name to run only that test, e.g. `node scripts/test-browser.mjs service worker`. Known bugs it reports without failing are printed as `known bug`.
+`node kit/tools/check.mjs` checks that `kit/` is an untouched copy, `node kit/tools/app-json.mjs` that `app.json` and the places that repeat it agree. `scripts/test.mjs` tests the kit's backup on a real player's data and the season calendar, without a browser.
+
+`scripts/test-browser.mjs` runs the app in real Chrome: the costumes, *Your data* (export, wipe, import), the secrets, the intro, the language switch, the hub, the quiz, the music room, the service worker (update and offline), and every screen at 320×568 and 390×844 in light and dark. Any page error fails it. Pass words of a test's name to run only that test, e.g. `node scripts/test-browser.mjs service worker`. Known bugs it reports without failing are printed as `known bug`.
+
+`scripts/test-phone.mjs` runs the main journeys touch-only on an emulated iPhone (Safari UA, 390×844 and 375×667, DPR 3) and Android (Chrome UA, 412×915): the install help per platform, safe-area insets (simulated through Chrome's DevTools protocol), the installed app (`display-mode: standalone`, answered in script), the update flow and offline, landscape and 130 % text. Things worth knowing that are not failures print as `finding`. `node scripts/test-phone.mjs --live` checks the published app after a release. What only a real phone can confirm is in [PHONE-CHECK.md](PHONE-CHECK.md).
 
 ## Installable app
 
 `manifest.webmanifest` + `sw.js` + `icons/`. iPhone/iPad: Safari → Share → *Add to Home Screen*. Android/Chrome/desktop: the hub shows an **Install** button.
 
-On every open and whenever the app comes back to the screen it asks the service worker for a new version (`reg.update()`). When one takes over, the page reloads once and Duro says which version is now running. Code is served network-first (cache after 3 s or offline), so a deploy shows on the next open.
+Updates are the kit's (`kit/update.js`): whenever the app comes back to the screen it asks for a new version; when one takes over, the page reloads once (never during a quiz run, which holds `Eco.setBusy(true, 'quiz')`) and Duro says which version is now running. Code is served network-first (cache after 3 s or offline), so a deploy shows on the next open.
 
 ## Releasing
 
@@ -58,6 +84,11 @@ Every change, in the same commit:
 2. `news.js`: a short ES/CA/EN line, only if a player would notice.
 3. Bump `VERSION` in `shared/app.js` and set `CACHE` in `sw.js` to `economics-game-<version>`; add new files to `PRECACHE`.
 4. `npm test` passes.
+5. After the push, once Pages serves the new `sw.js`: `node scripts/test-phone.mjs --live`.
+
+## Your data (backup)
+
+The hub footer's 💾 *Your data* opens the kit's backup: every key under `eco.` (ranking, name, language, sound, timer, What's new seen) except `lastVersion` (`app.json` `backup.skip`). The file is `economics-game-YYYY-MM-DD.json` (`{ rvlabs: 'backup', app, kit, version, date, prefix, data }`); import refuses another app's file, says what the copy holds, asks, replaces the data and reloads.
 
 ## Mascot files
 

@@ -61,3 +61,5 @@ Decisions agreed with Guille on 2026-11-14 are marked ✅. Defaults I picked are
 5. **Ranking:** top 10 on this device.
 
 Must work at 320 px with the answers and the main button on screen without scrolling.
+
+While a run is on (question, explanation, end screen) the quiz holds the kit's busy flag (`Eco.setBusy(true, 'quiz')`): a new version waits to reload and Duro's secrets stay quiet until the start screen. The ranking (`eco.quiz.scores`), the last name (`eco.quiz.name`) and the timer setting (`eco.quiz.timer`) are part of the hub's *Your data* backup.

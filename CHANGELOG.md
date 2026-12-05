@@ -4,6 +4,24 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.5.0] — 2026-12-05
+### Added
+- **The RV Labs kit** (`kit/`, kit 1.0.0): the parts every RV Labs app shares, vendored from the skeleton with `scripts/sync.mjs` there and never edited here. `node kit/tools/check.mjs` (in `npm test` and CI) proves the copy matches its manifest. Every page that loads `shared/app.js` (the hub, the quiz, the music room) loads the kit before it.
+- **`app.json`**: what the app is (id, names, pitch, colours, URL, the storage prefix `eco`, Duro's costume). `node kit/tools/app-json.mjs` checks it and every place that repeats it; the head tags of `index.html` and the README header are now generated between markers.
+- **Seasonal costumes** on every Duro (hub, intro, quiz, music room): Santa hat from 1 December to 6 January, a party hat on his birthday (14 November) and on 1 January, a rose for Sant Jordi, a witch hat for Halloween, sunglasses in July and August. Fitted to the coin on the kit's contact sheet, light and dark. `?season=<name>` forces one, `?season=none` none.
+- **Your data** (hub footer, 💾): export the ranking, the last name and the settings (language, sound, timer, What's new seen) to a file (the share sheet on a phone, a download elsewhere) and import it back, with a check that the file is this app's and a confirmation. `lastVersion` stays out of the copy (`app.json` `backup.skip`).
+- **Secrets:** five quick taps on Duro (a spin, a jump or confetti, and one of four lines of his in the toast); the Konami code, or a long press on the version in the hub's footer, makes Duros rain. Never while a quiz run is on; a tap still makes him hop as before.
+- Tests: `scripts/test.mjs` (the kit's backup on a real player's data, the season calendar), new browser tests (costumes, export → wipe → import, the secrets and their quiet during a run), and `scripts/test-phone.mjs`: an emulated iPhone (390×844 and 375×667) and Android (412×915), touch only, with the install help, safe-area insets, the installed app, the update flow, offline, landscape and 130 % text; `--live` checks the published app. `docs/PHONE-CHECK.md`: what only a real phone can confirm.
+### Changed
+- Moved to the kit, with the old code deleted: storage (`Kit.store('eco')`, the same keys), languages (`Kit.i18n`: the same `eco.lang` key and rule; the switch's buttons are `data-lang`), the update flow (`Kit.update`; the quiz holds the busy flag `quiz` during a run, as before), the intro decision (`kit/intro.js` in `<head>`, the same key `economics-game.intro`, the same look and timing), install (`Kit.install` drives the hub's own install box, unchanged) and What's new (`Kit.news` in a kit sheet styled like the app's; the same `eco.newsSeen` key; the technical changelog link still goes to GitHub).
+- What's new: a first-time player no longer sees the "new" dot (nothing is new to them); a returning player who never opened What's new sees it for the newest entry.
+- The manifest `name` is now the page title, "Economics Game · Duro" (it was "Economics Game"), as `app.json` makes it in every RV Labs app; the home-screen name (`short_name`) is still "Economía".
+- The footer stays the app's own (the kit's footer line has no place for the changelog and music room links); it gains the 💾 *Your data* button.
+- `scripts/make-icons.mjs` loads the kit before `shared/app.js`; the icons and `docs/mascot.svg` come out unchanged.
+- Service worker cache `economics-game-0.5.0`; the kit files and `app.json` are precached.
+### Known issues
+- In landscape on a notched iPhone, the side margins do not add the notch's inset (seen in the phone emulation; not changed in this release).
+
 ## [0.4.4] — 2026-12-05
 ### Fixed
 - **Updates during the first session.** Whether the page had a service worker was decided once, when it opened. After a first install, every later version was ignored until the app was closed and opened again. Now only the first takeover (the install itself, same code) is skipped, so a release that comes out while the app is open reloads it once, as on any later visit. A quiz run in progress still counts as busy: the reload waits until the player is back on the start screen.

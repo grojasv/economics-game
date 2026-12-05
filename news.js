@@ -3,6 +3,14 @@
 // The technical list is CHANGELOG.md.
 window.ECO_NEWS = [
   {
+    id: 6, version: '0.5.0', date: '2026-12-05', emoji: '🎅',
+    text: {
+      es: 'Duro se viste según la época: en diciembre lleva gorro de Papá Noel. Nuevo «Tus datos» abajo del todo: guarda tu ranking y tus ajustes en un archivo y recupéralos en otro teléfono. Y Duro guarda algún secreto… prueba a hacerle caso.',
+      ca: "En Duro es vesteix segons l'època: al desembre porta barret de Pare Noel. Nou «Les teves dades» a baix de tot: desa el teu rànquing i els ajustos en un fitxer i recupera'ls en un altre telèfon. I en Duro amaga algun secret… prova de fer-li cas.",
+      en: 'Duro dresses for the season: in December he wears a Santa hat. New “Your data” at the bottom: keep your ranking and settings in a file and bring them back on another phone. And Duro keeps a secret or two… try paying him some attention.',
+    },
+  },
+  {
     id: 5, version: '0.4.4', date: '2026-12-05', emoji: '🌙',
     text: {
       es: 'En modo oscuro ya se ven los brazos y las piernas de Duro. Y en móviles pequeños, el botón «Guardar y compartir» cabe entero.',
