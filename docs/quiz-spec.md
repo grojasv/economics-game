@@ -36,11 +36,12 @@ Decisions agreed with Guille on 2026-11-14 are marked ✅. Defaults I picked are
 ## Question bank
 - ✅ **~150 questions:** 30 per category × 3 tiers (10 easy, 10 medium, 10 hard), in ES / CA / EN.
 - Source: only the official syllabus in `docs/curriculum.md` (ECO, EEAE, EDMN). Each question carries its tag.
-- Format (`games/quiz/questions.js`):
+- Format (`games/quiz/questions-[a-e].js`, one file per category, each adding to `window.ECO_QUESTIONS`; `scripts/validate.mjs` checks it):
 
 ```js
-{ id: 'a-017', cat: 'A', tier: 2, src: 'ECO-A',
-  q: { es, ca, en }, options: [{ es, ca, en } × 4], answer: 0,
+{ id: 'a-17', cat: 'A', tier: 2, src: 'ECO-A',
+  topic: { es, ca, en }, q: { es, ca, en },
+  options: [{ es, ca, en } × 4],   // the first one is right; the game shuffles them
   why: { es, ca, en }, hint: { es, ca, en } }
 ```
 

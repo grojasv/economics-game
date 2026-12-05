@@ -1,8 +1,8 @@
 // Offline support. Pages and code (HTML/JS/CSS) come from the network first, so a new
 // version shows on the next open; the cache is the fallback offline or after NET_TIMEOUT.
 // Images and fonts come from the cache straight away and refresh in the background.
-// Every release: bump CACHE here and VERSION in shared/app.js. Add new files to PRECACHE.
-const CACHE = 'eco-v11';
+// Every release: CACHE here is economics-game-<VERSION in shared/app.js>. Add new files to PRECACHE.
+const CACHE = 'economics-game-0.4.3';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',

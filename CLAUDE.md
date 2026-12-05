@@ -15,7 +15,12 @@ Economics games for an adult audience (working title). Plain HTML/CSS/JS, no bui
 ## Changelogs (update on every change, in the same commit)
 - `CHANGELOG.md` — technical, Keep a Changelog + SemVer.
 - `news.js` — player-facing, short, ES/CA/EN, `id` always increasing. Pure technical changes don't go here.
-- Every release: bump `VERSION` in `shared/app.js` and `CACHE` in `sw.js`.
+- Every release: bump `VERSION` in `shared/app.js`; `CACHE` in `sw.js` is `economics-game-<version>` (e.g. `economics-game-0.4.3`). Headings: `## [x.y.z] — YYYY-MM-DD`.
+
+## Checks and tooling
+- `npm test` must pass before every commit: `scripts/validate.mjs` (version, cache name, languages, question bank, precache list, tags) and `scripts/test-browser.mjs` (real Chrome through playwright-core; `npm install` once). A new game or screen gets a browser test, at 320×568 and 390×844, light and dark.
+- The PNG icons and `docs/mascot.svg` come from `npm run icons` (`scripts/make-icons.mjs`, from `Eco.mascotSVG()`); look at them after. `icons/icon.svg` is still drawn by hand.
+- Tooling is Node and Google Chrome only: no uv, no Python tools. `npm start` serves the app on port 8000.
 
 ## Git
 - Commit and push directly to `main` (deploys to Pages); no approval needed for this project.

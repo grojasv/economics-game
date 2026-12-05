@@ -4,6 +4,20 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.4.3] — 2026-12-05
+Tooling release: nothing a player sees changes.
+### Changed
+- The service worker cache is now named after the version, `economics-game-0.4.3` (it was a counter, `eco-v11`), so every release changes `sw.js` and a script can check it. Old caches are still deleted when the new worker takes over.
+### Added
+- `npm test`: `scripts/validate.mjs` (one version in `shared/app.js`, `CHANGELOG.md` and the cache name; every precached file exists and every file a page loads is precached; all three languages in every string; the quiz's 150 questions are well formed; `games.js` and `news.js`; the tags in `index.html`; the manifest) and `scripts/test-browser.mjs` (real Chrome: the intro, the language switch, the hub, the quiz, the music room, the service worker and offline, and every screen at 320×568 and 390×844, light and dark).
+- `scripts/make-icons.mjs` (`npm run icons`) draws the PNG icons from Duro in `shared/app.js` with Chrome and writes `docs/mascot.svg`. The icons were redrawn with it and look the same; `docs/mascot.svg` comes out unchanged. `icons/icon.svg` (Duro's face for the favicon) stays drawn by hand.
+- `scripts/serve.mjs` (`npm start`) serves the app with Node. Tooling is Node and Google Chrome only (`playwright-core`, a dev dependency; the app has none).
+### Docs
+- `CLAUDE.md` and `docs/DEVELOPMENT.md`: the new cache name in the release steps, `npm test` before every commit, the tests and the icon script. `docs/quiz-spec.md`: the question format as the files have it (one file per category, a `topic`, the first option is the right one).
+### Known issues (found by the new tests, not fixed here)
+- At 320 px wide, the end screen's **Guardar y compartir** button (Spanish) does not fit next to the name field: the row is about 19 px wider than the screen and the button is cut on the right. The browser test reports it as a known bug.
+- In dark mode Duro's arms and legs are dark brown (`#3a2a12`) on the dark paper (`#1c1711`), so they almost disappear.
+
 ## [0.4.2] — 2026-12-05
 ### Changed
 - The **RV Labs** link in the footer and the README now goes straight to https://rvlabs.app/, the site's new address.
