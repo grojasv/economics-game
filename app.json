@@ -5,14 +5,20 @@
   "short": "Economía",
   "pitch": "Economics games for adults, hosted by Duro, a coin with opinions.",
   "description": "Juegos de economía para adultos con Duro, una moneda con opiniones.",
-  "langs": ["es", "ca", "en"],
+  "langs": [ "es", "ca", "en" ],
   "lang": "es",
-  "colors": { "light": "#f5ecd9", "dark": "#1c1711", "theme": "#f5ecd9" },
+  "colors": {
+    "light": "#f5ecd9",
+    "dark": "#1c1711",
+    "theme": "#f5ecd9"
+  },
   "url": "https://grojasv.github.io/economics-game/",
   "repo": "https://github.com/grojasv/economics-game",
   "prefix": "eco",
   "birthday": "11-14",
-  "backup": { "skip": ["lastVersion"] },
+  "backup": {
+    "skip": [ "lastVersion" ]
+  },
   "costume": {
     "into": ".duro-body",
     "ink": "#3a2a12",
@@ -20,7 +26,22 @@
     "head": { "x": 96, "y": 40, "w": 96, "tilt": -10 },
     "eyes": { "x": 100, "y": 98, "w": 76 },
     "hand": { "x": 188, "y": 78, "w": 34, "tilt": 10 },
+    "seasons": {
+      "birthday": {
+        "head": { "x": 88, "y": 34, "w": 66, "tilt": -24 }
+      },
+      "newyear": {
+        "head": { "x": 88, "y": 34, "w": 66, "tilt": -24 }
+      },
+      "santjordi": {
+        "head": { "x": 56, "y": 56, "w": 64, "tilt": -62 }
+      }
+    },
     "targets": "svg.duro",
-    "preview": { "scripts": ["shared/app.js"], "svg": "Eco.mascotSVG(pose)", "poses": ["idle", "happy"] }
+    "preview": {
+      "scripts": [ "shared/app.js" ],
+      "svg": "Eco.mascotSVG(pose)",
+      "poses": [ "idle", "happy" ]
+    }
   }
 }
