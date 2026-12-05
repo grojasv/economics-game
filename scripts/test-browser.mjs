@@ -3,10 +3,10 @@
 // Adapted from the RV Labs skeleton's test. It tests what the app does today:
 // the intro on the hub (plays, covers the hub from the first frame, a tap skips it, no replay, ?intro, reduced motion,
 // not on a game page), the language switch, the hub (footer, What's new, install tip), the quiz (start, a question,
-// the explanation, a lifeline, cash out, the end screen, the ranking), the music room, the service worker (cache name,
-// the old cache deleted, an update reloads once and waits while a game is on, also in the first session, offline), and
-// that nothing is cut off or wider than the screen at 320×568 and 390×844 in light and dark. Any page error or console
-// error fails a test.
+// the explanation, a lifeline, cash out, the end screen, the ranking), the music room, Duro's arms and legs in light
+// and dark, the service worker (cache name, the old cache deleted, an update reloads once and waits while a game is on,
+// also in the first session, offline), and that nothing is cut off or wider than the screen at 320×568 and 390×844
+// in light and dark. Any page error or console error fails a test.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -131,6 +131,40 @@ for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [fals
     await page.goto(MUSIC);
     await page.locator('#play').waitFor();
     await fits(page, ['.top', '.panel', '#play', '#step', '.toggles .btn', '.layers li'], 'music room');
+  });
+}
+
+// ---------- Duro: arms and legs show on the paper, light and dark ----------
+// In light they stay as drawn (#3a2a12); in dark they take the light ink, or they vanish on the night paper.
+const luminance = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+async function limbs(page, host, where, dark) {
+  const { strokes, paper } = await page.evaluate((h) => ({
+    strokes: [...document.querySelectorAll(`${h} .duro-arm, ${h} .duro-leg`)].map((e) => getComputedStyle(e).stroke),
+    paper: getComputedStyle(document.body).backgroundColor,
+  }), host);
+  assert.equal(strokes.length, 4, `${where}: two arms and two legs`);
+  for (const s of strokes) {
+    if (dark) assert.ok(contrast(s, paper) >= 4.5, `${where}: Duro's limbs (${s}) stand out on the paper (${paper}), contrast ${contrast(s, paper).toFixed(1)}`);
+    else assert.equal(s, 'rgb(58, 42, 18)', `${where}: in light Duro is drawn as always`);
+  }
+}
+for (const dark of [false, true]) {
+  await test('Duro: arms and legs visible on the hub, the intro, the quiz and the music room', { dark }, async (page) => {
+    await page.goto(`${URL_}?intro`);
+    await page.locator('#intro .intro-duro svg').waitFor();
+    await limbs(page, '#intro', 'intro', dark);
+    await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 4000 });
+    await limbs(page, '#mascot', 'hub', dark);
+    await page.goto(QUIZ);
+    await page.locator('#play-btn').waitFor();
+    await limbs(page, '#duro-start', 'quiz start', dark);
+    await page.locator('#play-btn').click();
+    await page.locator('#s-play .ans').first().waitFor();
+    await limbs(page, '#duro-play', 'question', dark);
+    await page.goto(MUSIC);
+    await page.locator('#play').waitFor();
+    await limbs(page, '#duro', 'music room', dark);
   });
 }
 
