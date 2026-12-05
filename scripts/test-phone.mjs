@@ -115,8 +115,9 @@ if (live) {
       assert.deepEqual(info.caches, [`${ID}-${VERSION}`], 'the service worker controls the page with the new cache');
       assert.equal(info.modules.length, 8, `kit modules on the hub: ${info.modules.join(', ')}`);
       await page.locator('#grid .card').first().tap();
-      await page.locator('#play-btn').waitFor();
+      await page.waitForFunction(() => !!window.QuizDebug, null, { timeout: 15000 }); // every script of the quiz page has run
       assert.ok(await page.evaluate(() => !!window.Kit?.season && !!window.Kit?.secrets), 'the kit on the quiz page');
+      await page.waitForFunction((b) => Kit.season.current === Kit.season.pick(new Date(), { birthday: b }), APP.birthday, { timeout: 10000 }); // today's costume, once app.json is in
       console.log(`live ${phone.name}: v${info.eco}, kit ${info.kit}, cache ${info.caches[0]}, season ${await page.evaluate(() => window.Kit.season.current)}`);
     });
   }
