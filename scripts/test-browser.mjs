@@ -6,7 +6,7 @@
 // the explanation, a lifeline, cash out, the end screen, the ranking), the music room, Duro's arms and legs in light
 // and dark, the service worker (cache name, the old cache deleted, an update reloads once and waits while a game is on,
 // also in the first session, offline), and that nothing is cut off or wider than the screen at 320×568 and 390×844
-// in light and dark. Any page error or console error fails a test.
+// in light and dark, the end screen in all three languages. Any page error or console error fails a test.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -60,8 +60,7 @@ async function hub(page, url = URL_) { // open the hub and wait until the intro 
   await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 4000 });
 }
 // Nothing wider than the screen, nothing that leaves it sideways, and no text cut by its own box.
-// `known`: problems that are known bugs, reported but not failed (they are listed in CHANGELOG.md, to be fixed on purpose).
-async function fits(page, selectors, where, known = []) {
+async function fits(page, selectors, where) {
   const bad = await page.evaluate((sels) => {
     const out = [], W = innerWidth;
     if (document.documentElement.scrollWidth > W + 1) out.push(`page is ${document.documentElement.scrollWidth}px wide, screen ${W}px`);
@@ -79,12 +78,8 @@ async function fits(page, selectors, where, known = []) {
     }
     return out;
   }, selectors);
-  const isKnown = (m) => known.some((re) => re.test(m));
-  for (const m of bad.filter(isKnown)) console.warn(`  known bug, ${where} at ${page.viewportSize().width}px: ${m}`);
-  assert.deepEqual(bad.filter((m) => !isKnown(m)), [], where);
+  assert.deepEqual(bad, [], where);
 }
-// Known bug: at 320 px the Spanish "Guardar y compartir" button pushes the name row past the right edge, and is cut.
-const SAVE_ROW_TOO_WIDE = [/^page is 3\d\dpx wide, screen 320px$/, /^\.name-row button .* leaves the screen/];
 // The quiz's main actions (the answers and Cash out) are on screen without scrolling.
 async function onScreen(page, selectors, where) {
   const below = await page.evaluate((sels) => sels.flatMap((s) => [...document.querySelectorAll(s)]
@@ -124,10 +119,18 @@ for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [fals
     await page.locator('#next-btn').click();
     await page.locator('#cash-btn:not([disabled])').click();
     await page.locator('#s-end:not([hidden]) #end-prize').waitFor({ timeout: 4000 });
-    await fits(page, ['.end-hero', '#end-prize', '#name-form', '#name-in', '.name-row button', '.end-actions .btn'], 'end', width === 320 ? SAVE_ROW_TOO_WIDE : []);
+    const END = ['.end-hero', '#end-prize', '#name-form', '#name-in', '.name-row button', '.end-actions .btn'];
+    for (const l of ['es', 'ca', 'en']) { // the name row is the widest in Spanish ("Guardar y compartir")
+      await page.evaluate((x) => window.Eco.setLang(x), l); // the switch is on the start screen; the end screen follows it
+      assert.equal((await page.locator('.name-row button').innerText()).trim(), { es: 'Guardar y compartir', ca: 'Desar i compartir', en: 'Save & share' }[l]);
+      await fits(page, END, `end (${l})`);
+      const row = await page.evaluate(() => { const r = document.querySelector('.name-row').getBoundingClientRect(), f = document.querySelector('#name-form').getBoundingClientRect(); return { row: r.right, form: f.right }; });
+      assert.ok(row.row <= row.form + 1, `end (${l}): the name row stays inside the form (${Math.round(row.row)} > ${Math.round(row.form)})`);
+    }
+    await page.evaluate(() => window.Eco.setLang('es'));
     await page.locator('#end-rank-btn').click();
     await page.locator('#rank-sheet[open]').waitFor();
-    await fits(page, ['#rank-sheet', '.rank li'], 'ranking (over the end screen)', width === 320 ? SAVE_ROW_TOO_WIDE : []);
+    await fits(page, ['#rank-sheet', '.rank li'], 'ranking (over the end screen)');
     await page.goto(MUSIC);
     await page.locator('#play').waitFor();
     await fits(page, ['.top', '.panel', '#play', '#step', '.toggles .btn', '.layers li'], 'music room');
