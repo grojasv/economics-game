@@ -4,8 +4,9 @@
 // the intro on the hub (plays, covers the hub from the first frame, a tap skips it, no replay, ?intro, reduced motion,
 // not on a game page), the language switch, the hub (footer, What's new, install tip), the quiz (start, a question,
 // the explanation, a lifeline, cash out, the end screen, the ranking), the music room, the service worker (cache name,
-// the old cache deleted, an update reloads once and waits while a game is on, offline), and that nothing is cut off
-// or wider than the screen at 320×568 and 390×844 in light and dark. Any page error or console error fails a test.
+// the old cache deleted, an update reloads once and waits while a game is on, also in the first session, offline), and
+// that nothing is cut off or wider than the screen at 320×568 and 390×844 in light and dark. Any page error or console
+// error fails a test.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -283,7 +284,7 @@ await test('service worker: cache named after the version, old cache deleted, an
   await page.waitForTimeout(400);
   assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
   assert.deepEqual(await page.evaluate(() => caches.keys()), [`${ID}-${VERSION}`], 'one cache, named after the version');
-  // The app only reloads for an update on a page that opened with a worker already in charge, so open the quiz now.
+  // A page opened with the worker already in charge (the first session is tested below).
   await page.evaluate(() => caches.open('eco-v11')); // a cache left by an older release
   await startQuiz(page);
   await page.evaluate(() => { window.__same = 1; });
@@ -306,6 +307,34 @@ await test('service worker: cache named after the version, old cache deleted, an
   await page.goto(QUIZ);
   assert.equal(await page.evaluate(() => window.QuizDebug.bankSize()), 150, 'offline, the quiz and its questions load from the cache');
   await ctx.setOffline(false);
+  bumped = false;
+});
+
+await test('service worker: an update released during the first session still applies, after the run', { sw: true }, async (page) => {
+  // The player opens the quiz for the first time (no worker yet), plays, and a release comes out meanwhile.
+  bumped = false;
+  await page.goto(QUIZ);
+  await page.locator('#play-btn').waitFor();
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller, null, { timeout: 8000 });
+  await page.evaluate(() => { window.__same = 1; });
+  await page.waitForTimeout(400);
+  assert.equal(await page.evaluate(() => window.__same), 1, 'the first install does not reload the page');
+  await page.locator('#play-btn').click(); // same page, no navigation: a run in progress
+  await page.locator('#s-play .ans').first().waitFor();
+  bumped = true; // a new release is out
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // the app comes back to the screen
+  await page.waitForFunction((v) => caches.keys().then((k) => k.includes(v)), `${ID}-${VERSION}-next`, { timeout: 8000, polling: 200 });
+  await page.waitForTimeout(500);
+  assert.equal(await page.evaluate(() => window.__same), 1, 'no reload in the middle of a run');
+  const reloaded = page.waitForEvent('load', { timeout: 5000 });
+  await page.locator('#quit-btn').click();
+  await page.locator('#quit-yes').click(); // back on the start screen: the game is free
+  await reloaded;
+  await page.locator('#play-btn').waitFor();
+  assert.equal(await page.evaluate(() => window.__same), undefined, 'reloaded once the run was over, in the same session');
+  await page.evaluate(() => { window.__same = 2; });
+  await page.waitForTimeout(600);
+  assert.equal(await page.evaluate(() => window.__same), 2, 'and only once');
   bumped = false;
 });
 

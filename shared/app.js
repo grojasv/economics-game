@@ -159,7 +159,7 @@
   let installEvt = null;
   const installListeners = [];
   if ('serviceWorker' in navigator && location.protocol.startsWith('http') && appScript) {
-    const hadController = !!navigator.serviceWorker.controller;
+    let hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.register(new URL('../sw.js', appScript.src)).then((reg) => {
       const check = () => reg.update().catch(() => { /* offline */ });
       // Check for a new version on every open and every time the app comes back.
@@ -168,8 +168,11 @@
     }).catch(() => { /* unsupported */ });
     // A new version took over: reload once so the page runs the new code, but never
     // in the middle of a game (Eco.setBusy): then it waits until the game says it's free.
+    // The first install claims a page that was running without a worker: same code, so no reload. Only that
+    // first change is skipped: a release that comes out while this page is still open must reload it too.
     navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController || reloadState === 'done') return;
+      if (!hadController) { hadController = true; return; }
+      if (reloadState !== 'none') return;
       if (busy) { reloadState = 'pending'; return; }
       reloadState = 'done';
       location.reload();
