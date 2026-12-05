@@ -35,6 +35,11 @@
     .layers li.on { opacity: 1; }
     .layers li::before { content: '○'; }
     .layers li.on::before { content: '●'; color: var(--gold); }
+    .sounds-panel { margin-top: 18px; gap: 12px; }
+    .sounds-panel h2 { font-size: 1.15rem; margin: 0; }
+    .sounds-panel p { margin: 0; color: var(--ink-soft); font-size: .9rem; line-height: 1.4; }
+    .sounds { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sounds .btn { font-size: .9rem; padding: 8px 12px; }
     [data-host].beat { animation: beat .18s ease-out; }
     @keyframes beat { 50% { transform: scale(1.06); } }
   </style>
@@ -67,6 +72,12 @@
 
       <ul class="layers" id="layers"></ul>
     </div>
+
+    <div class="panel sounds-panel">
+      <h2 data-i18n="sTitle"></h2>
+      <p data-i18n="sLead"></p>
+      <div class="sounds" id="sounds"></div>
+    </div>
   </div>
 
   <script src="../kit/core.js"></script>
@@ -74,6 +85,7 @@
   <script src="../kit/i18n.js"></script>
   <script src="../kit/season.js"></script>
   <script src="../kit/secrets.js"></script>
+  <script src="../kit/sound.js"></script>
   <script src="../shared/app.js"></script>
   <script src="../shared/audio.js"></script>
   <script>
@@ -98,6 +110,21 @@
       lHeart: { es: 'Latido (desde el escalón 4)', ca: 'Batec (des de l\'esglaó 4)', en: 'Heartbeat (from step 4)' },
       lArp: { es: 'Arpegio que sube (desde el escalón 7)', ca: 'Arpegi que puja (des de l\'esglaó 7)', en: 'Climbing arpeggio (from step 7)' },
       lDrone: { es: 'Zumbido agudo (últimos segundos)', ca: 'Brunzit agut (últims segons)', en: 'High drone (last seconds)' },
+      sTitle: { es: 'Los sonidos del concurso', ca: 'Els sons del concurs', en: 'The show\'s sounds' },
+      sLead: {
+        es: 'La sintonía de Duro suena cuando lo tocas y al llegar a la cima. Toca uno para oírlo.',
+        ca: 'La sintonia d\'en Duro sona quan el toques i quan arribes al cim. Toca\'n un per sentir-lo.',
+        en: 'Duro\'s jingle plays when you tap him and at the top prize. Tap one to hear it.',
+      },
+      sJingle: { es: '🪙 Sintonía de Duro', ca: '🪙 Sintonia d\'en Duro', en: '🪙 Duro\'s jingle' },
+      sWin: { es: '🏆 La cima', ca: '🏆 El cim', en: '🏆 The top' },
+      sSuccess: { es: '✓ Correcto', ca: '✓ Correcte', en: '✓ Correct' },
+      sError: { es: '✗ Incorrecto', ca: '✗ Incorrecte', en: '✗ Wrong' },
+      sLock: { es: '🔒 Respuesta final', ca: '🔒 Resposta final', en: '🔒 Final answer' },
+      sLifeline: { es: '🛟 Ayuda', ca: '🛟 Ajuda', en: '🛟 Help' },
+      sCash: { es: '💰 Me lo llevo', ca: "💰 M'ho emporto", en: '💰 Cash out' },
+      sSting: { es: '⚠️ Alto riesgo', ca: "⚠️ Alt risc", en: '⚠️ High stakes' },
+      sTimeout: { es: '⏱️ Tiempo', ca: '⏱️ Temps', en: '⏱️ Time\'s up' },
     });
     E.langSwitch(document.getElementById('lang'));
 
@@ -134,6 +161,19 @@
       render();
     });
     muteBtn.addEventListener('click', () => { A.setMuted(!A.muted); render(); });
+
+    // Every sound of the show, to hear them (and tune Duro's jingle, app.json "sound"): the kit's (Duro's organ) and the show's own.
+    const SOUNDS = [['sJingle', 'kit', 'jingle'], ['sWin', 'kit', 'win'], ['sSuccess', 'kit', 'success'], ['sError', 'kit', 'error'],
+      ['sLock', 'show', 'lock'], ['sLifeline', 'show', 'lifeline'], ['sCash', 'show', 'cash'], ['sSting', 'show', 'sting'], ['sTimeout', 'show', 'timeout']];
+    const soundsEl = document.getElementById('sounds');
+    soundsEl.innerHTML = SOUNDS.map(([k, kind, name]) => `<button class="btn" type="button" data-kind="${kind}" data-sound="${name}" data-i18n="${k}"></button>`).join('');
+    E.applyI18n(soundsEl);
+    soundsEl.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sound]');
+      if (!b || A.muted) return;
+      if (b.dataset.kind === 'kit') { if (b.dataset.sound === 'jingle') E.react(duro, 'flip'); A.sound(b.dataset.sound, { again: true }); }
+      else A.play(b.dataset.sound);
+    });
     E.onLang(render);
     render();
   </script>

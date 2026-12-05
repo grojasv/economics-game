@@ -5,7 +5,7 @@
 // pages load and app.json, which the kit reads, are in it too).
 // Duro's recorded voice is not in it: kit/speech.js keeps the clips (speech/<lang>/…) in their own cache,
 // economics-game-speech, across releases. This worker leaves that cache and those requests alone.
-const CACHE = 'economics-game-0.6.0';
+const CACHE = 'economics-game-0.7.0';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -25,6 +25,8 @@ const PRECACHE = [
   './kit/season.js',
   './kit/secrets.js',
   './kit/speech.js',
+  './kit/sound.js',
+  './kit/share.js',
   './kit/kit.css',
   './shared/app.js',
   './shared/audio.js',

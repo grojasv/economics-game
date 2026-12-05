@@ -1,7 +1,7 @@
 // Shared runtime for every page: language, mascot, animations, toast, update check, costumes and secrets,
-// on the RV Labs kit (kit/core.js, update.js, i18n.js, season.js and secrets.js load before this file). Exposed as window.Eco.
+// on the RV Labs kit (kit/core.js, update.js, i18n.js, season.js, secrets.js and sound.js load before this file). Exposed as window.Eco.
 (() => {
-  const VERSION = '0.6.0'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
+  const VERSION = '0.7.0'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
   const REPO = 'https://github.com/grojasv/economics-game';
   const LANGS = ['es', 'ca', 'en'];
   const LANG_LABEL = { es: 'ES', ca: 'CA', en: 'EN' };
@@ -36,6 +36,13 @@
     el.innerHTML = LANGS.map((l) => `<button type="button" data-lang="${l}">${LANG_LABEL[l]}</button>`).join('');
     L.switcher(el); // aria-pressed on the current one; a tap switches
   }
+
+  // ---------- sound: Duro's jingle and the kit's palette (kit/sound.js, app.json "sound") ----------
+  // Moments only: the jingle when Duro is tapped and at the top prize, success and error on answers (games/quiz/quiz.js).
+  // One mute for everything (eco.muted, the 🔊 button). shared/audio.js, where a page loads it, starts it again with the
+  // music's AudioContext, its effects bus and the music's duck; the hub, with no audio of its own, only reads the mute.
+  if (Kit.sound) Kit.sound.start({ muted: () => !!store.get('muted', false) });
+  const jingle = () => { try { return (Kit.sound && Kit.sound.play('jingle')) || 0; } catch { return 0; } };
 
   // ---------- motion ----------
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -117,7 +124,7 @@
     root.querySelectorAll('[data-host]').forEach((host) => {
       if (host.dataset.hostReady) return;
       host.dataset.hostReady = '1';
-      host.addEventListener('click', () => react(host, Math.random() < 0.35 ? 'flip' : 'hop'));
+      host.addEventListener('click', () => { react(host, Math.random() < 0.35 ? 'flip' : 'hop'); jingle(); });
       host.addEventListener('animationend', (e) => {
         if (['hop', 'flip', 'wobble'].includes(e.animationName)) host.classList.remove(e.animationName);
       });

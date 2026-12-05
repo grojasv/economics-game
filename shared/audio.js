@@ -1,5 +1,7 @@
-// Generated music and sound effects (Web Audio, no files), and Duro's voice (kit/speech.js, on the pages that load it:
-// recorded clips, the phone's voice for the rest). One mute (eco.muted) silences all three. Exposed as window.EcoAudio.
+// Generated music and the quiz show's own sound effects (Web Audio, no files), the kit's sounds (kit/sound.js: Duro's jingle,
+// win, success, error, in the same AudioContext, through the effects bus) and Duro's voice (kit/speech.js, on the pages that
+// load it: recorded clips, the phone's voice for the rest). One mute (eco.muted) silences all of them, and the vibration that
+// comes with the kit's sounds. Exposed as window.EcoAudio.
 //
 // Music: "the floor can open at any time". D minor with a Phrygian half-step (D–Eb)
 // in the bass, a heartbeat kick, a clock tick, a slow pad that ends every phrase on
@@ -11,7 +13,10 @@
 //   EcoAudio.music.setDanger(bool)  last seconds of the timer: faster heart, tremolo, high drone
 //   EcoAudio.setMuted(bool) / EcoAudio.muted
 //   EcoAudio.speak(text, { lang, onEnd })   Duro says it (nothing when muted); the music ducks while he speaks
-//   EcoAudio.duck(on, who)          dip the music under a moment ('moment', the reveal) or a voice ('voice')
+//   EcoAudio.duck(on, who)          dip the music under a moment ('moment', the reveal), the kit's sounds ('kit') or a voice ('voice')
+//   EcoAudio.sound(name, opts)      a kit sound: 'jingle' | 'win' | 'success' | 'error' | 'notice' | 'pop' → ms it lasts (0: none)
+//   EcoAudio.lead(name, then)       a kit sound, then() when it is over: Duro's line after the fanfare, never over it
+//   EcoAudio.play(name)             the show's own effects: 'lock' | 'lifeline' | 'cash' | 'sting' | 'timeout' | 'second'
 (() => {
   let ctx = null, master = null, musicBus = null, sfxBus = null, reverb = null, delay = null;
   const MUSIC_LEVEL = 0.7;
@@ -270,11 +275,13 @@
     s.connect(f).connect(g).connect(sfxBus); s.start(t); s.stop(t + dur + 0.02);
   }
   const SFX = {
-    tap(t) { tone(t, 900, 0.05, { type: 'triangle', vel: 0.12, wet: 0 }); },
     lock(t) { tone(t, 220, 0.25, { type: 'square', vel: 0.08, to: 180 }); tone(t, 440, 0.25, { vel: 0.1, to: 360 }); },
-    right(t) { [72, 76, 79, 84].forEach((m, i) => tone(t + i * 0.08, hz(m), 0.35, { type: 'triangle', vel: 0.16 })); },
-    wrong(t) { tone(t, hz(50), 0.6, { type: 'sawtooth', vel: 0.12, to: hz(43) }); tone(t + 0.02, hz(51), 0.6, { type: 'sawtooth', vel: 0.1, to: hz(44) }); },
-    timeout(t) { [0, 0.18, 0.36].forEach((d) => tone(t + d, 880, 0.12, { type: 'square', vel: 0.08, wet: 0 })); SFX.wrong(t + 0.5); },
+    // Time up: the clock's three beeps, then the buzzer. (A right or wrong answer and the top prize are the kit's
+    // success, error and win, in Duro's organ: EcoAudio.sound.)
+    timeout(t) {
+      [0, 0.18, 0.36].forEach((d) => tone(t + d, 880, 0.12, { type: 'square', vel: 0.08, wet: 0 }));
+      tone(t + 0.5, hz(50), 0.6, { type: 'sawtooth', vel: 0.12, to: hz(43) }); tone(t + 0.52, hz(51), 0.6, { type: 'sawtooth', vel: 0.1, to: hz(44) });
+    },
     second(t) { tone(t, 1320, 0.06, { type: 'square', vel: 0.06, wet: 0 }); },
     lifeline(t) { noiseHit(t, 0.35, 1200, 0.25); tone(t, 300, 0.35, { vel: 0.08, to: 1200 }); },
     cash(t) { // cash register: drawer bell + coins
@@ -283,13 +290,9 @@
       noiseHit(t + 0.05, 0.18, 3000, 0.12);
     },
     sting(t) { tone(t, hz(38), 1.4, { type: 'sawtooth', vel: 0.12, to: hz(37) }); tone(t, hz(62), 1.2, { type: 'triangle', vel: 0.08 }); },
-    win(t) {
-      [[60, 64, 67], [62, 65, 69], [64, 67, 72], [67, 72, 76]].forEach((ch, i) =>
-        ch.forEach((m) => tone(t + i * 0.22, hz(m + 12), i === 3 ? 1.4 : 0.3, { type: 'triangle', vel: 0.09 })));
-    },
   };
 
-  // ---------- ducking: the music dips under a moment and further under Duro's voice ----------
+  // ---------- ducking: the music dips under a moment or a kit sound, and further under Duro's voice ----------
   const ducks = new Set();
   function level() { return MUSIC_LEVEL * (ducks.has('voice') ? 0.25 : ducks.size ? 0.35 : 1); }
   function duck(on, who = 'moment') {
@@ -300,6 +303,20 @@
     musicBus.gain.setValueAtTime(musicBus.gain.value, t);
     musicBus.gain.linearRampToValueAtTime(level(), t + 0.25);
   }
+  let kitDuck = 0;
+  function duckFor(ms) { // under a kit sound (the jingle, a fanfare) for as long as it lasts
+    duck(true, 'kit');
+    clearTimeout(kitDuck);
+    kitDuck = setTimeout(() => duck(false, 'kit'), ms);
+  }
+
+  // ---------- the kit's sounds: Duro's jingle and the shared palette, in this AudioContext ----------
+  // The kit makes no context of its own: at the first tap it takes this one (init) and joins the effects bus, so the master
+  // volume and the mute reach it. Nothing before the first tap, nothing while muted, never over Duro's voice (kit/sound.js).
+  const KS = window.Kit && window.Kit.sound;
+  if (KS) KS.start({ muted: () => muted, context: () => init(), destination: () => (init(), sfxBus), onPlay: (name, ms) => duckFor(ms) });
+  const sound = (name, opts) => { try { return (KS && KS.play(name, opts)) || 0; } catch { return 0; } };
+  function lead(name, then) { const ms = sound(name); if (ms) setTimeout(then, ms); else then(); return ms; }
 
   // ---------- Duro's voice ----------
   // kit/speech.js plays the recorded clip of each sentence (speech/), or the phone's voice reads the line. Clips are
@@ -313,9 +330,15 @@
       onEnd: () => { duck(false, 'voice'); document.body.classList.remove('talking'); },
     });
   }
+  // A line asked for while a kit sound still plays (the jingle, a fanfare) waits for it: the voice never talks over it.
+  let pendingLine = 0;
   function speak(text, { lang, onEnd } = {}) {
+    clearTimeout(pendingLine);
     if (muted || !Speech || !text) { if (onEnd) onEnd(); return Promise.resolve('none'); }
-    return Speech.say(text, { lang, onEnd }).catch(() => 'none');
+    const go = () => Speech.say(text, { lang, onEnd }).catch(() => 'none');
+    const wait = (KS && KS.left && KS.left()) || 0;
+    if (!wait) return go();
+    return new Promise((done) => { pendingLine = setTimeout(() => done(muted ? 'none' : go()), wait); });
   }
 
   // Leaving the app pauses all sound; coming back resumes the music where it was. Duro stops mid-sentence.
@@ -333,11 +356,14 @@
       muted = !!m;
       try { localStorage.setItem('eco.muted', JSON.stringify(muted)); } catch { /* private mode */ }
       if (master) master.gain.setTargetAtTime(muted ? 0 : 0.9, ctx.currentTime, 0.05);
+      if (muted) { clearTimeout(pendingLine); if (KS) KS.stop(); }
       if (Speech) { if (muted) Speech.stop(); else Speech.preload().catch(() => {}); }
     },
-    speak,
+    speak, sound, lead,
+    // Duro stops talking (the player locked an answer in, or the run is over): the verdict's sound is not skipped for his voice.
+    hush() { clearTimeout(pendingLine); if (Speech) Speech.stop(); },
     get talking() { return !!(Speech && Speech.talking); },
-    // play('right' | 'wrong' | 'cash' | 'timeout' | 'second' | 'tap' | 'lock' | 'lifeline' | 'sting' | 'win')
+    // The show's own effects: play('lock' | 'lifeline' | 'cash' | 'sting' | 'timeout' | 'second'). The rest are the kit's: sound().
     play(name) {
       if (!SFX[name]) return;
       init();

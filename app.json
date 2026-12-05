@@ -16,6 +16,11 @@
   "repo": "https://github.com/grojasv/economics-game",
   "prefix": "eco",
   "birthday": "11-14",
+  "sound": {
+    "timbre": "organ",
+    "transpose": 2,
+    "jingle": { "notes": "D5:0.25 F5:0.25 A5:0.25 D6:0.5 Bb5:0.25 A5:0.5 D5+F#5+A5+D6:2", "tempo": 200 }
+  },
   "accept": {
     "storage-prefix": "data stays under eco.; renaming it needs a migration of players' data",
     "mascot-file": "hub app: Duro is drawn in shared/app.js, shared by the hub, the quiz and the music room"

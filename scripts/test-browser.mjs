@@ -153,6 +153,12 @@ for (const run of RUNS) {
       assert.ok(row.row <= row.form + 1, `end (${l}): the name row stays inside the form (${Math.round(row.row)} > ${Math.round(row.form)})`);
     }
     await page.evaluate(() => window.Eco.setLang('es'));
+    await page.locator('#name-in').fill('Maximiliano Ruiz');
+    await page.locator('#name-form button[type=submit]').click();
+    await page.locator('.kit-share .kit-sh-img').waitFor();
+    await fits(page, ['.kit-share', '.kit-sh-hint', '.kit-sh-img', '.kit-sh-save', '.kit-sheet-x'], 'share card');
+    if (oneScreen && portrait) await onScreen(page, ['.kit-sh-save'], 'share card: Save is on screen'); // sideways the sheet scrolls
+    await page.locator('.kit-sheet-x').click();
     await page.locator('#end-rank-btn').click();
     await page.locator('#rank-sheet[open]').waitFor();
     await fits(page, ['#rank-sheet', '.rank li'], 'ranking (over the end screen)');
@@ -312,6 +318,8 @@ await test('quiz: a right answer, a lifeline, cash out, the end screen, the rank
   assert.equal((await page.locator('#end-prize').innerText()).trim(), '100 €');
   await page.locator('#name-in').fill('Ana');
   await page.locator('#name-form button[type=submit]').click();
+  await page.locator('.kit-share .kit-sh-img').waitFor(); // the share card's preview
+  await page.locator('.kit-sheet-x').click();
   const scores = await stored(page, 'quiz.scores');
   assert.equal(scores.length, 1);
   assert.equal(scores[0].name, 'Ana');
@@ -441,6 +449,204 @@ await test('music room: opens, the step slider and the toggles answer', {}, asyn
   assert.equal((await page.locator('#step-n').innerText()).trim(), '15');
   await page.locator('#danger').click();
   assert.equal(await page.locator('#danger').getAttribute('aria-pressed'), 'true');
+});
+
+// ---------- kit 1.3: Duro's jingle and the kit's sounds (kit/sound.js, shared/audio.js) ----------
+// Counts the oscillators Web Audio is asked for and the vibrations (a stub: Linux Chrome has none), and records every kit sound
+// asked for with what it returned (ms > 0: it played) and every line Duro is asked to say, with the time.
+const audioProbe = () => {
+  localStorage.setItem('eco.muted', 'false');
+  window.__osc = 0; window.__vib = [];
+  const A = window.AudioContext;
+  if (A) { const make = A.prototype.createOscillator; A.prototype.createOscillator = function () { window.__osc++; return make.call(this); }; }
+  Object.defineProperty(Navigator.prototype, 'vibrate', { configurable: true, value(p) { window.__vib.push(p); return true; } });
+  window.__plays = []; window.__says = [];
+  addEventListener('DOMContentLoaded', () => {
+    const K = window.Kit;
+    if (K && K.sound) { const play = K.sound.play; K.sound.play = (n, o) => { const ms = play(n, o); window.__plays.push({ n, ms, t: performance.now() }); return ms; }; }
+    if (K && K.speech) { const say = K.speech.say; K.speech.say = (text, o) => { window.__says.push({ text, t: performance.now() }); return say(text, o); }; }
+  });
+};
+const probe = (page) => page.evaluate(() => ({ osc: window.__osc, vib: window.__vib.length, last: window.__vib[window.__vib.length - 1] || null }));
+const played = (page) => page.evaluate(() => window.__plays.filter((p) => p.ms > 0).map((p) => p.n));
+
+await test('sound: nothing before the first tap; a tap on Duro plays his jingle and vibrates; ordinary taps stay silent', {}, async (page) => {
+  await page.addInitScript(audioProbe);
+  await hub(page);
+  assert.equal(await page.evaluate(() => Kit.sound.play('success')), 0, 'no sound before a gesture');
+  assert.deepEqual(await probe(page), { osc: 0, vib: 0, last: null });
+  await page.locator('#mascot').click();
+  await page.waitForFunction(() => window.__osc > 0, null, { timeout: 2000 });
+  const after = await probe(page);
+  assert.ok(after.osc >= 7, `the jingle scheduled its notes (${after.osc} oscillators)`);
+  assert.ok(Array.isArray(after.last) && after.last.length >= 3, `vibrated with a pattern (${JSON.stringify(after.last)})`);
+  assert.deepEqual(await played(page), ['jingle']);
+  assert.ok(await page.evaluate(() => Kit.sound.unlocked && Kit.sound.left() > 0), 'the tap started the sound; a line would wait for the jingle');
+  const before = await probe(page);
+  await page.locator('.lang-switch [data-lang=en]').click();
+  await page.locator('#news-btn').click();
+  await page.locator('.kit-sheet-x').click();
+  assert.equal((await probe(page)).osc, before.osc, 'the language and What\'s new make no sound');
+});
+
+await test('sound: in the quiz the kit shares the music\'s AudioContext and ducks it; success, error and the top prize; Duro waits for the fanfare', {}, async (page) => {
+  await page.addInitScript(audioProbe);
+  await startQuiz(page);
+  assert.deepEqual(await played(page), [], 'Play is an ordinary tap: no kit sound');
+  await page.locator('#duro-play').click();
+  await page.waitForFunction(() => window.__plays.length > 0);
+  const shared = await page.evaluate(() => ({ same: Kit.sound.context === window.EcoAudio._ctx(), music: window.EcoAudio.music.playing }));
+  assert.ok(shared.same, 'one AudioContext: the kit uses the music\'s');
+  if ((await played(page)).includes('jingle')) { // (skipped when Duro was still greeting: never over his voice)
+    assert.ok(await page.evaluate(() => window.EcoAudio._musicTarget() < window.EcoAudio._musicTarget(true)), 'the music ducks under the jingle');
+  }
+  await page.locator('.ans[data-oi="0"]').click();
+  await page.locator('#reveal').waitFor({ state: 'visible', timeout: 4000 });
+  assert.ok((await played(page)).includes('success'), 'a right answer: success');
+  await page.locator('#next-btn').click();
+  await page.locator('.ans:not([data-oi="0"])').first().click();
+  await page.locator('#reveal').waitFor({ state: 'visible', timeout: 4000 });
+  assert.ok((await played(page)).includes('error'), 'a wrong answer: error');
+  // The top prize: on the last step a right answer ends the run with the fanfare, then Duro's line.
+  await page.goto(QUIZ);
+  await page.locator('#play-btn').click();
+  await page.locator('#s-play .ans').first().waitFor();
+  await page.evaluate(() => { window.QuizDebug.run.step = 15; });
+  await answerRight(page);
+  await page.evaluate(() => { window.__says = []; });
+  await page.locator('#next-btn').click();
+  await page.locator('#s-end:not([hidden])').waitFor();
+  await page.waitForFunction(() => window.__plays.some((p) => p.n === 'win'), null, { timeout: 3000 });
+  const win = await page.evaluate(() => window.__plays.find((p) => p.n === 'win'));
+  assert.ok(win.ms > 1000, `the top prize: the win fanfare, ending on the jingle (${win.ms} ms)`);
+  await page.waitForFunction(() => window.__says.length > 0, null, { timeout: win.ms + 3000 });
+  const said = await page.evaluate(() => window.__says[0].t);
+  assert.ok(said >= win.t + win.ms - 60, `Duro speaks after the fanfare, not over it (${Math.round(said - win.t)} ms after it began, it lasts ${win.ms})`);
+});
+
+await test('sound: muted means silent and still, the music room plays every sound, no Web Audio is a silent no-op', {}, async (page) => {
+  await page.addInitScript(audioProbe);
+  await page.goto(MUSIC);
+  await page.locator('#play').waitFor();
+  const kinds = await page.locator('#sounds [data-sound]').evaluateAll((els) => els.map((e) => e.dataset.sound));
+  assert.deepEqual(kinds, ['jingle', 'win', 'success', 'error', 'lock', 'lifeline', 'cash', 'sting', 'timeout']);
+  for (const n of kinds) {
+    const before = (await probe(page)).osc;
+    await page.locator(`#sounds [data-sound=${n}]`).click();
+    assert.ok((await probe(page)).osc > before, `${n} plays`);
+  }
+  await fits(page, ['.sounds-panel', '#sounds .btn'], 'music room: the sounds');
+  await page.locator('#mute').click(); // muted
+  const m = await probe(page);
+  await page.locator('#duro').click();
+  assert.equal(await page.evaluate(() => Kit.sound.play('win', { again: true })), 0);
+  assert.deepEqual(await probe(page), m, 'muted: no sound, no vibration');
+  assert.deepEqual((await page.evaluate(() => window.__plays)).slice(-2).map((p) => p.ms), [0, 0]);
+});
+await test('sound: no Web Audio at all is a silent no-op, never an error', {}, async (page) => {
+  await page.addInitScript(() => { localStorage.setItem('eco.muted', 'false'); delete window.AudioContext; delete window.webkitAudioContext; });
+  await hub(page);
+  await page.locator('#mascot').click();
+  assert.equal(await page.evaluate(() => Kit.sound.play('win')), 0);
+});
+
+// ---------- kit 1.3: the share card at the end of a run (kit/share.js) ----------
+// The card of a finished run, read back from its PNG: size, colours, Duro drawn, every line inside the margins.
+const readCard = (page, name, runPatch, lang = 'es', dark = false) => page.evaluate(async ([name, patch, lang]) => {
+  Eco.setLang(lang);
+  Object.assign(window.QuizDebug.run, patch);
+  const c = await Kit.share.card(Object.assign(window.QuizDebug.cardSpec(name), { mascot: (p) => Eco.mascotSVG(p) }));
+  const bmp = await createImageBitmap(c.blob);
+  const cv = Object.assign(document.createElement('canvas'), { width: bmp.width, height: bmp.height });
+  const g = cv.getContext('2d'); g.drawImage(bmp, 0, 0);
+  const px = (x, y) => Array.from(g.getImageData(x, y, 1, 1).data.slice(0, 3)).join();
+  const colours = new Set();
+  for (let y = 5; y < bmp.height; y += 37) for (let x = 5; x < bmp.width; x += 37) colours.add(px(x, y));
+  let inked = 0, total = 0;
+  const m = c.layout.mascot;
+  if (m) { const bg = px(3, Math.round(m.y + m.h / 2)); for (let y = m.y; y < m.y + m.h; y += 9) for (let x = m.x; x < m.x + m.w; x += 9) { total++; if (px(x, y) !== bg) inked++; } }
+  const gm = c.canvas.getContext('2d'), cut = [];
+  for (const b of c.layout.blocks) for (const l of b.lines) {
+    gm.font = `${b.weight} ${b.size.toFixed(1)}px ${getComputedStyle(document.body).fontFamily}`;
+    const w = gm.measureText(l.text).width;
+    if (w > c.layout.inner + 1 || l.y + b.size / 2 > c.layout.band.y) cut.push(`${b.kind} «${l.text}» ${Math.round(w)} > ${c.layout.inner}`);
+  }
+  return { type: c.blob.type, w: bmp.width, h: bmp.height, colours: colours.size, mascot: m ? inked / total : 0, cut, fits: c.layout.fits,
+    value: c.layout.blocks.find((b) => b.kind === 'value').lines.map((l) => l.text), words: c.layout.blocks.flatMap((b) => b.lines.map((l) => l.text)).join(' '), text: c.text, name: c.name };
+}, [name, runPatch, lang]);
+
+for (const dark of [false, true]) await test('share: the card of a run is a PNG with Duro, the prize on one line, how it ended, in ES/CA/EN; the longest still fits', { dark }, async (page) => {
+  await startQuiz(page);
+  const cases = [
+    ['es', 'Ana', { kind: 'win', banked: 1638400, reached: 15 }, /¡Me lo he llevado todo![\s\S]*Ana · Escalón 15\/15[\s\S]*¿Me superas\?/],
+    ['ca', 'WWWWWWWWWWWWWWWW', { kind: 'fall', banked: 51200, reached: 13 }, /He caigut a la xarxa de seguretat[\s\S]*Esglaó 13\/15/],
+    ['es', 'Maximiliano Ruiz', { kind: 'fall', banked: 0, reached: 4 }, /He caído antes del primer seguro/],
+    ['en', 'Jo', { kind: 'cash', banked: 819200, reached: 14 }, /I cashed out[\s\S]*Jo · Step 14\/15[\s\S]*Can you beat me\?/],
+    ['en', 'WWWWWWWWWWWWWWWW', { kind: 'win', banked: 1638400, reached: 15 }, /I won it all!/],
+  ];
+  for (const [lang, name, r, words] of cases) {
+    const c = await readCard(page, name, r, lang);
+    const where = `${lang} ${r.kind} ${name}`;
+    assert.equal(c.type, 'image/png');
+    assert.deepEqual([c.w, c.h], [1080, 1350], `${where}: portrait`);
+    assert.ok(c.colours >= 6, `${where}: not blank (${c.colours} colours)`);
+    assert.ok(c.mascot > 0.15, `${where}: Duro is drawn (${Math.round(c.mascot * 100)} %)`);
+    assert.ok(c.fits, `${where}: it fits`);
+    assert.deepEqual(c.cut, [], `${where}: nothing cut`);
+    assert.equal(c.value.length, 1, `${where}: the prize on one line (${JSON.stringify(c.value)})`);
+    assert.match(c.words, words, where);
+    assert.equal(c.name, 'economics-game-share.png');
+    assert.match(c.text, new RegExp(`\\?n=${encodeURIComponent(name).replace(/%20/g, '\\+')}&p=${r.banked}&s=${r.reached}$`), `${where}: the text carries the challenge link`);
+  }
+});
+
+await test('share: at the end, Save & share opens the card; with no navigator.share (GitHub\'s Linux Chrome) Save downloads it and copies the text', {}, async (page) => {
+  await page.addInitScript(() => {
+    delete navigator.share; delete navigator.canShare; delete Navigator.prototype.share; delete Navigator.prototype.canShare;
+    window.__copied = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (s) => { window.__copied.push(s); } } });
+  });
+  await startQuiz(page);
+  await page.locator('.ans:not([data-oi="0"])').first().click();
+  await page.locator('#reveal').waitFor({ state: 'visible', timeout: 4000 });
+  await page.locator('#next-btn').click();
+  await page.locator('#s-end:not([hidden])').waitFor();
+  await page.locator('#name-in').fill('Ana');
+  await page.locator('#name-form button[type=submit]').click();
+  await page.locator('.kit-share .kit-sh-img').waitFor();
+  assert.equal(await page.locator('.kit-sh-share').count(), 0, 'no Share button where the browser cannot share');
+  assert.equal(await page.locator('.kit-sh-img').evaluate((i) => [i.naturalWidth, i.naturalHeight].join('×')), '1080×1350');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('.kit-sh-save').click()]);
+  assert.equal(dl.suggestedFilename(), 'economics-game-share.png');
+  const buf = readFileSync(await dl.path());
+  assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [1080, 1350], 'the downloaded PNG');
+  await page.locator('.kit-sh-msg:not([hidden])').waitFor();
+  const copied = await page.evaluate(() => window.__copied);
+  assert.equal(copied.length, 1);
+  assert.match(copied[0], /^🪙 Ana: 0 € en «¿Te lo llevas\?» \(escalón 1\/15\)\. ¿Me superas\? http:\/\/[^ ]+\/games\/quiz\/\?n=Ana&p=0&s=1$/);
+  await page.locator('.kit-sheet-x').click();
+  assert.equal((await stored(page, 'quiz.scores')).length, 1, 'and the run went into the ranking');
+});
+
+await test('share: where the phone can share files, Share sends the card as one PNG with the challenge link', {}, async (page) => {
+  await page.addInitScript(() => {
+    window.__shared = [];
+    navigator.canShare = (d) => !!(d && d.files && d.files.length);
+    navigator.share = async (d) => { window.__shared.push({ files: (d.files || []).map((f) => [f.name, f.type, f.size]), text: d.text }); };
+  });
+  await startQuiz(page);
+  await answerRight(page);
+  await page.locator('#next-btn').click();
+  await page.locator('#cash-btn:not([disabled])').click();
+  await page.locator('#s-end:not([hidden])').waitFor({ timeout: 4000 });
+  await page.locator('#name-in').fill('Ana');
+  await page.locator('#name-form button[type=submit]').click();
+  await page.locator('.kit-sh-share:not([disabled])').click();
+  await page.waitForFunction(() => window.__shared.length === 1, null, { timeout: 3000 });
+  const [sh] = await page.evaluate(() => window.__shared);
+  assert.deepEqual(sh.files.map((f) => f.slice(0, 2)), [['economics-game-share.png', 'image/png']]);
+  assert.ok(sh.files[0][2] > 20000, 'a real image');
+  assert.match(sh.text, /Ana: 100 €.*\?n=Ana&p=100&s=1$/);
 });
 
 // ---------- updates and offline (a real service worker) ----------

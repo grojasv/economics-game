@@ -172,6 +172,12 @@ if (live) {
       await page.locator('#name-in').tap();
       await page.locator('#name-in').fill('Ana'); // the on-screen keyboard
       await page.locator('#name-form button[type=submit]').tap();
+      await page.locator('.kit-share .kit-sh-img').waitFor(); // the share card, Share and Save
+      await fits(page, ['.kit-share', '.kit-sh-img', '.kit-sh-share', '.kit-sh-save'], 'share card');
+      await page.locator('.kit-sh-share').tap();
+      await page.waitForFunction(() => window.__shared.length === 1); // (a new page since the backup: the list starts again)
+      assert.match(await page.evaluate(() => window.__shared[0].slice(1, 4)), /PNG/, 'the card goes to the share sheet as a PNG');
+      await page.locator('.kit-share').waitFor({ state: 'detached' }); // shared: the sheet closes by itself
       await fits(page, ['#end-prize', '#name-form', '.name-row button', '.end-actions .btn'], 'end');
       await page.locator('#end-rank-btn').tap();
       await page.locator('#rank-sheet[open] .rank li').first().waitFor();

@@ -3,6 +3,14 @@
 // The technical list is CHANGELOG.md.
 window.ECO_NEWS = [
   {
+    id: 9, version: '0.7.0', date: '2026-12-05', emoji: '🎺',
+    text: {
+      es: 'Duro tiene sintonía: tócalo y suena su cortinilla de concurso, y también al llegar a la cima. Al final de cada partida, «Guardar y compartir» crea una tarjeta con tu premio y Duro para enviarla a quien quieras retar. En la sala de música puedes oír todos los sonidos del concurso.',
+      ca: "En Duro té sintonia: toca'l i sona la seva cortineta de concurs, i també quan arribes al cim. Al final de cada partida, «Desar i compartir» crea una targeta amb el teu premi i en Duro per enviar-la a qui vulguis reptar. A la sala de música pots sentir tots els sons del concurs.",
+      en: 'Duro has a jingle: tap him and his quiz-show sting plays, and again when you reach the top. At the end of every run, “Save & share” makes a card with your prize and Duro to send to whoever you want to challenge. The music room now plays every sound of the show.',
+    },
+  },
+  {
     id: 8, version: '0.6.0', date: '2026-12-05', emoji: '🎙️',
     text: {
       es: 'Duro ya habla: presenta el concurso en voz alta, te saluda, celebra tus aciertos, lamenta tus fallos, da la pista en persona y lee cada pregunta (puedes apagarlo en la pantalla de inicio). El botón 🔊 lo silencia todo.',

@@ -82,7 +82,11 @@
       ca: "🪙 {n}: {p} a «T'ho emportes?» (esglaó {s}/15). Em superes?",
       en: '🪙 {n}: {p} on “Cash Out?” (step {s}/15). Can you beat me?',
     },
-    copied: { es: 'Enlace copiado', ca: 'Enllaç copiat', en: 'Link copied' },
+    cardWin: { es: '¡Me lo he llevado todo!', ca: "M'ho he emportat tot!", en: 'I won it all!' },
+    cardCash: { es: 'Me lo he llevado', ca: "M'ho he emportat", en: 'I cashed out' },
+    cardFall: { es: 'He caído a la red de seguridad', ca: 'He caigut a la xarxa de seguretat', en: 'I fell to the safety net' },
+    cardZero: { es: 'He caído antes del primer seguro', ca: 'He caigut abans de la primera xarxa', en: 'I fell before the first safety net' },
+    cardBeat: { es: '¿Me superas?', ca: 'Em superes?', en: 'Can you beat me?' },
     saved: { es: 'Guardado en el ranking', ca: 'Desat al rànquing', en: 'Saved to the ranking' },
     stingTop: { es: 'Zona de alto riesgo', ca: "Zona d'alt risc", en: 'High-stakes zone' },
   });
@@ -195,7 +199,6 @@
     A.music.setDanger(false);
     A.music.setIntensity(0);
     if (!A.muted) A.music.start();
-    A.play('tap');
     showQuestion(line('greet'));
   }
 
@@ -305,12 +308,13 @@
     const oi = +b.dataset.oi;
     b.classList.add('picked');
     $('answers').classList.add('locked');
+    A.hush();                    // final answer: Duro stops reading, so the verdict is heard
     A.play('lock');
     A.duck(true);
     setTimeout(() => {           // a beat of suspense before the verdict
       const ok = oi === 0;
       revealAnswers(oi);
-      A.play(ok ? 'right' : 'wrong');
+      A.sound(ok ? 'success' : 'error');   // the kit's, in Duro's organ; his line waits for it (EcoAudio.speak)
       E.react($('duro-play'), ok ? 'hop' : 'wobble');
       setTimeout(() => openReveal(ok, false), 700);
     }, 1100);
@@ -454,12 +458,13 @@
     $('unranked').hidden = run.timed;
     run.saved = false;
     show('s-end');
-    prepareCard();             // draw the share card now, with the remembered name
+    if (kind !== 'cash') A.hush();   // the reveal's line is over: the end has its own (cashing out keeps his goodbye)
     setTimeout(() => {
-      if (kind === 'win') { A.play('win'); E.react($('duro-end'), 'flip'); }
+      // The top prize: the kit's fanfare, ending on Duro's jingle, then his line. A fall: the error, then his line.
+      const said = () => { if (run && run.kind === kind && !$('s-end').hidden) say(line(kind === 'win' ? 'win' : run.banked ? 'fall' : 'zero')); };
+      if (kind === 'win') { E.react($('duro-end'), 'flip'); A.lead('win', said); }
       else if (kind === 'cash') { E.react($('duro-end'), 'hop'); }
-      else { A.play('wrong'); E.react($('duro-end'), 'wobble'); }
-      if (kind !== 'cash') say(line(kind === 'win' ? 'win' : run.banked ? 'fall' : 'zero'));
+      else { E.react($('duro-end'), 'wobble'); A.lead('error', said); }
     }, 250);
   }
 
@@ -493,28 +498,18 @@
   $('rank-close').addEventListener('click', () => $('rank-sheet').close());
   $('rank-sheet').addEventListener('click', (e) => { if (e.target === $('rank-sheet')) $('rank-sheet').close(); });
 
-  // ---------- save & share ----------
-  // Browsers (Safari above all) only allow share() and the clipboard right after a tap, so
-  // the card image is drawn BEFORE the tap: when the end screen opens and as the name is typed.
+  // ---------- save & share: the kit's share card (kit/share.js) ----------
+  // The prize won, the step reached and how the run ended, with Duro dressed for today, the app's name and address. The tap
+  // opens the preview ("this is what you send") at once; its Share button (a second tap, as phones require) sends the image,
+  // and the text that goes with it carries the challenge link (?n=&p=&s=). Save image where the phone cannot share.
   const cleanName = () => $('name-in').value.trim().replace(/\s+/g, ' ').slice(0, 16);
-  let card = { name: null, file: null }, cardTimer = 0;
-  function prepareCard() {
-    clearTimeout(cardTimer);
-    cardTimer = setTimeout(async () => {
-      const name = cleanName(), forRun = run;
-      if (!name || !forRun || (card.name === name && card.run === forRun)) return;
-      try { const file = await cardFile(name); if (cleanName() === name && run === forRun) card = { name, file, run: forRun }; } catch { /* text-only share */ }
-    }, 250);
-  }
-  $('name-in').addEventListener('input', prepareCard);
-
   $('name-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const name = cleanName();
-    if (!name) return;
+    if (!name || !run) return;
     E.store.set('quiz.name', name);
     if (run.timed && !run.saved) { lastSavedId = saveScore(name); run.saved = true; E.toast('🏆 ' + E.t('saved')); }
-    share(name);              // no await before this: it must run inside the tap
+    share(name);
   });
 
   function shareURL(name) {
@@ -522,71 +517,37 @@
     u.search = new URLSearchParams({ n: name, p: run.banked, s: run.reached }).toString();
     return u.toString();
   }
-
-  // Synchronous up to the share()/clipboard call, so the tap still counts.
-  function share(name) {
-    const url = shareURL(name);
-    const text = fill('shareText', { n: name, p: money(run.banked), s: run.reached });
-    const file = card.name === name && card.run === run ? card.file : null;
-    const fallback = () => {   // desktop: copy the link, download the card
-      const copy = navigator.clipboard ? navigator.clipboard.writeText(`${text} ${url}`) : Promise.reject();
-      copy.then(() => E.toast('🔗 ' + E.t('copied'))).catch(() => {});
-      if (file) {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(file); a.download = file.name; a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-      }
+  // Duro's gold for the prize and an ink (light) or gold (dark) footer band, like the app's cards. (app.json's theme colour is
+  // the paper, which the kit would only darken to a grey.)
+  const CARD_COLORS = {
+    light: { accent: '#7a4f12', band: '#241c12', bandInk: '#f2d58a', glow: '#e9b949' },
+    dark: { accent: '#e9b949', band: '#e9b949', bandInk: '#1c1711', glow: '#e9b949' },
+  };
+  // What the card says, from a finished run: { title, value, label, lines, pose, text }.
+  function cardSpec(name) {
+    const how = run.kind === 'win' ? 'cardWin' : run.kind === 'cash' ? 'cardCash' : run.banked ? 'cardFall' : 'cardZero';
+    return {
+      title: E.t('title'),
+      // The trailing hair space is not drawn (the kit wraps on spaces), but the kit measures it when it shrinks a long prize to
+      // one line: kit/share.js 1.3.0 rounds the font size after shrinking, so "1.638.400 €" came out a fraction of a pixel too
+      // wide and the € (or, as one word, the last digit) fell to a line of its own.
+      value: `${money(run.banked)}\u200a`,
+      label: E.t(how),
+      lines: [`${name} · ${E.t('step')} ${run.reached}/15`, E.t('cardBeat')],
+      pose: run.kind === 'fall' ? 'idle' : 'happy',
+      colors: CARD_COLORS[matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'],
+      text: `${fill('shareText', { n: name, p: money(run.banked), s: run.reached })} ${shareURL(name)}`,
     };
-    let p = null;
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) p = navigator.share({ files: [file], text: `${text} ${url}` });
-    else if (navigator.share) p = navigator.share({ text, url });
-    if (!p) return fallback();
-    p.catch((err) => { if (!err || err.name !== 'AbortError') fallback(); });
   }
-
-  // Share card: 1080×1350, paper & ink, Duro, name, prize, step.
-  async function cardFile(name) {
-    const W = 1080, H = 1350, c = document.createElement('canvas');
-    c.width = W; c.height = H;
-    const g = c.getContext('2d');
-    await document.fonts.ready;
-    g.fillStyle = '#f5ecd9'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(214,195,156,.55)'; g.lineWidth = 2;
-    for (let y = 62; y < H; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    g.strokeStyle = '#241c12'; g.lineWidth = 8; g.strokeRect(40, 40, W - 80, H - 80);
-    const img = await svgImage(E.mascotSVG(run.kind === 'fall' ? 'idle' : 'happy'));
-    g.drawImage(img, W / 2 - 210, 120, 420, 462);
-    g.fillStyle = '#241c12'; g.textAlign = 'center';
-    g.font = '800 64px Fraunces, Georgia, serif';
-    g.fillText(E.t('title'), W / 2, 680);
-    g.font = '700 46px Inter, system-ui, sans-serif'; g.fillStyle = '#5b4a35';
-    g.fillText(name, W / 2, 770);
-    g.fillStyle = '#241c12'; g.font = '800 140px Fraunces, Georgia, serif';
-    g.fillText(money(run.banked), W / 2, 930);
-    g.font = '600 40px Inter, system-ui, sans-serif'; g.fillStyle = '#5b4a35';
-    g.fillText(`${E.t('step')} ${run.reached}/15`, W / 2, 1000);
-    g.save(); g.translate(W / 2, 1140); g.rotate(-0.05);
-    g.strokeStyle = '#9b2d20'; g.lineWidth = 6; g.fillStyle = '#9b2d20';
-    g.font = '800 54px Fraunces, Georgia, serif';
-    const label = E.lang === 'en' ? 'BEAT ME?' : E.lang === 'ca' ? 'EM SUPERES?' : '¿ME SUPERAS?';
-    const tw = g.measureText(label).width + 60;
-    g.strokeRect(-tw / 2, -50, tw, 80); g.fillText(label, 0, 10); g.restore();
-    const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
-    return new File([blob], 'te-lo-llevas.png', { type: 'image/png' });
-  }
-  function svgImage(svg) {
-    return new Promise((res, rej) => {
-      const img = new Image();
-      img.onload = () => res(img); img.onerror = rej;
-      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
-    });
+  function share(name) {
+    if (!window.Kit || !Kit.share) return;
+    Kit.share.open(Object.assign(cardSpec(name), { mascot: (pose) => E.mascotSVG(pose) })).catch(() => {});
   }
 
   // ---------- language change mid-run ----------
   E.onLang(() => {
     renderChallenge();
     renderVoices();
-    if (run && !$('s-end').hidden) { card = { name: null, file: null }; prepareCard(); }   // the card's text follows the language
     if (run && !$('s-play').hidden) {
       $('stake-step').textContent = `${E.t('step')} ${run.step}/15 · ${E.t('forPrize')}`;
       $('stake-prize').textContent = money(prize(run.step));
@@ -609,6 +570,7 @@
     },
     // Open the explanation sheet for q (worst case: a wrong answer adds "The answer was: …").
     reveal(q, ok = false, step = 7) { run.step = step; run.q = q; openReveal(ok, false); },
-    get card() { return card; },
+    // The share card's content for a finished run (tests): cardSpec('Ana').
+    cardSpec: (name) => cardSpec(name),
   };
 })();
