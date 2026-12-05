@@ -314,6 +314,99 @@ await test('quiz: a challenge link shows the banner, a wrong answer ends the run
   assert.ok(await page.locator('#unranked').isVisible(), 'the end screen says the run is not ranked');
 });
 
+// ---------- the kit: costumes, Your data (backup and restore), secrets ----------
+await test('costumes: today\'s season on every Duro (?season forces one, ?season=none none), inside his body group', {}, async (page) => {
+  await page.goto(`${URL_}?season=christmas`);
+  await page.locator('#mascot svg.duro .kit-costume-christmas').waitFor();
+  assert.equal(await page.locator('#mascot .duro-body > .kit-costume').count(), 1, 'the hat goes inside .duro-body, so it moves with him');
+  await page.goto(`${QUIZ}?season=summer`);
+  await page.locator('#duro-start .kit-costume-summer').waitFor();
+  await page.locator('#play-btn').click();
+  await page.locator('#duro-play .kit-costume-summer').waitFor(); // drawn later, dressed too
+  await page.goto(`${MUSIC}?season=none`);
+  await page.locator('#play').waitFor();
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.kit-costume').count(), 0, 'no costume with ?season=none');
+  const today = await page.evaluate(() => Kit.season.pick(new Date(), { birthday: '11-14' }));
+  await page.goto(MUSIC);
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('#duro .kit-costume').count(), today ? 1 : 0, `today's season (${today}) by the phone's date`);
+});
+
+// Realistic data: three ranked runs, a name, Catalan, sound off, no timer, What's new seen.
+const PLAYER = {
+  'quiz.scores': [{ name: 'Ana', prize: 51200, step: 10, date: '2026-11-20' }, { name: 'Pau', prize: 1600, step: 5, date: '2026-11-21' }, { name: 'Ana', prize: 100, step: 1, date: '2026-12-01' }],
+  'quiz.name': 'Ana', 'quiz.timer': false, lang: 'ca', muted: true, newsSeen: 5, lastVersion: '0.4.4',
+};
+await test('Your data: export to a file, wipe, import it back: everything returns; another app\'s file is refused', {}, async (page) => {
+  await page.goto(URL_);
+  await page.evaluate(([s, data]) => { for (const [k, v] of Object.entries(data)) localStorage.setItem(`${s}.${k}`, JSON.stringify(v)); navigator.canShare = () => false; }, [STORE, PLAYER]);
+  await page.reload();
+  await page.locator('#grid .card').waitFor();
+  await page.evaluate(() => { navigator.canShare = () => false; }); // a computer: the file downloads
+  const before = await page.evaluate((s) => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(`${s}.`) && !k.endsWith('.backupAt')).map((k) => [k, localStorage.getItem(k)])), STORE);
+  await page.locator('#backup-link').click();
+  assert.match(await page.locator('.kit-backup').innerText(), /Encara no has desat cap còpia/, 'in Catalan, no copy yet');
+  const dl = page.waitForEvent('download');
+  await page.locator('.kit-bk-export').click();
+  const file = await dl;
+  assert.match(file.suggestedFilename(), /^economics-game-\d{4}-\d{2}-\d{2}\.json$/);
+  const path = await file.path();
+  const saved = JSON.parse(readFileSync(path, 'utf8'));
+  assert.equal(saved.app, ID); assert.equal(saved.prefix, STORE);
+  assert.deepEqual(saved.data['quiz.scores'], PLAYER['quiz.scores']);
+  assert.ok(!('lastVersion' in saved.data) && !('backupAt' in saved.data), 'lastVersion and the kit\'s own note stay out');
+  await page.locator('.kit-backup .kit-bk-last').filter({ hasText: /Última còpia/ }).waitFor();
+  // A new phone: nothing saved. Import the file.
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.locator('#grid .card').waitFor();
+  await page.locator('#backup-link').click();
+  await page.locator('.kit-bk-import input').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...saved, app: 'padel-score' })) });
+  await page.locator('.kit-bk-msg:not([hidden])').waitFor();
+  assert.match(await page.locator('.kit-bk-msg').innerText(), /padel-score/, 'another app\'s copy is refused, saying whose it is');
+  await page.locator('.kit-bk-import input').setInputFiles(path);
+  assert.match(await page.locator('.kit-bk-confirm').innerText(), /3 partidas en tu ranking/, 'it says what the copy holds');
+  const reloaded = page.waitForEvent('load');
+  await page.locator('.kit-bk-yes').click();
+  await reloaded;
+  await page.locator('#grid .card').waitFor();
+  const after = await page.evaluate((s) => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(`${s}.`) && !k.endsWith('.backupAt')).map((k) => [k, localStorage.getItem(k)])), STORE);
+  delete before[`${STORE}.lastVersion`]; delete after[`${STORE}.lastVersion`]; // not in the copy: this phone's own
+  assert.deepEqual(after, before, 'every key is back, byte for byte');
+  assert.equal(await page.evaluate(() => document.documentElement.lang), 'ca', 'the language came back');
+  await page.goto(QUIZ);
+  await page.locator('#rank-btn').click();
+  assert.equal(await page.locator('#rank-list li').count(), 3, 'the ranking came back');
+  assert.equal(await page.locator('#timer-opt').isChecked(), false, 'the timer setting came back');
+});
+
+await test('secrets: five taps on Duro, the party; never during a run; a tap still makes him hop', {}, async (page) => {
+  await hub(page);
+  for (let i = 0; i < 5; i++) await page.locator('#mascot svg').click({ delay: 10, force: true }); // quick taps: he is still hopping from the last one
+  assert.ok(await page.locator('#mascot').evaluate((e) => e.classList.contains('hop') || e.classList.contains('flip')), 'his own hop still happens');
+  await page.locator('.toast.show').waitFor({ timeout: 2000 });
+  assert.match(await page.locator('.toast').innerText(), /🪙/, 'Duro says a secret line');
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await page.keyboard.press(k);
+  await page.locator('.kit-party img').first().waitFor({ timeout: 2000 });
+  assert.equal(await page.locator('.kit-party').evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'the party takes no taps');
+  await page.locator('.kit-party').waitFor({ state: 'detached', timeout: 8000 });
+  // A long press on the version, for phones.
+  const box = await page.locator('#version').boundingBox();
+  await page.mouse.move(box.x + 5, box.y + 5); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up();
+  await page.locator('.kit-party').waitFor({ timeout: 2000 });
+  await page.locator('.kit-party').waitFor({ state: 'detached', timeout: 8000 });
+  // During a run: nothing.
+  await startQuiz(page);
+  await page.evaluate(() => { document.querySelector('.toast')?.classList.remove('show'); });
+  for (let i = 0; i < 5; i++) await page.locator('#duro-play svg').click({ delay: 10, force: true });
+  for (const k of ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a']) await page.keyboard.press(k);
+  await page.waitForTimeout(500);
+  assert.equal(await page.locator('.kit-party').count(), 0, 'no party during a run');
+  assert.equal(await page.locator('.toast.show').count(), 0, 'no secret line during a run');
+  assert.equal(await page.locator('.kit-spin, .kit-jump, .kit-confetti').count(), 0, 'no secret move during a run');
+});
+
 // ---------- the music room ----------
 await test('music room: opens, the step slider and the toggles answer', {}, async (page) => {
   await page.goto(MUSIC);
