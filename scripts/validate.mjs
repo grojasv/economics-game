@@ -1,0 +1,163 @@
+// Checks the data, the strings, the version and the offline list: node scripts/validate.mjs
+// In the style of the RV Labs skeleton's validate.mjs, adapted to this hub (shared/app.js, games/, news.js, games.js).
+// - every { es, ca, en } string in the scripts and the pages' inline scripts has all three languages, in that order
+// - the quiz's question bank (games/quiz/questions-*.js): ids, categories, tiers, syllabus tags, four options, all three languages
+// - games.js and news.js are well formed
+// - one version in shared/app.js, the newest CHANGELOG.md entry and the service worker's cache name economics-game-<version>
+// - every file in the service worker's PRECACHE exists, and every local file a page loads is in PRECACHE
+// - index.html has the tags in the skeleton's docs/CONVENTIONS.md, and icons/og.png is 1200 × 630
+// Duro does not speak (no spoken lines, no text-to-speech), so the skeleton's spoken-line rules have nothing to check here.
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { dirname, join, posix } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (f) => readFileSync(join(root, f), 'utf8');
+const json = (f) => JSON.parse(read(f));
+const LANGS = ['es', 'ca', 'en'];
+const ID = 'economics-game'; // the repo: the cache name, the intro key and package.json
+const STORE = 'eco';         // the older storage prefix the app keeps (moving players' data needs a migration)
+const errors = [];
+const err = (m) => errors.push(m);
+const tri = (o, where) => { for (const l of LANGS) if (!o || typeof o[l] !== 'string' || !o[l].trim()) err(`${where}: missing ${l}`); };
+// Runs a data file (window.X = …) in a sandbox and returns its window.
+function load(...files) {
+  const ctx = vm.createContext({ window: {} });
+  for (const f of files) vm.runInContext(read(f), ctx, { filename: f });
+  return ctx.window;
+}
+
+// ---------- every { es: …, ca: …, en: … } in the scripts is complete ----------
+const pages = ['index.html', 'games/quiz/index.html', 'music/index.html'];
+const scriptFiles = ['games.js', 'news.js', 'shared/app.js', 'shared/audio.js',
+  ...readdirSync(join(root, 'games/quiz')).filter((f) => f.endsWith('.js')).map((f) => `games/quiz/${f}`)];
+const inline = (page) => [...read(page).matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
+const STR = String.raw`('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\x60(?:[^\x60\\]|\\.)*\x60)`;
+const full = new RegExp(String.raw`\{\s*es:\s*${STR},\s*ca:\s*${STR},\s*en:\s*${STR},?\s*\}`, 'g');
+for (const [f, src] of [...scriptFiles.map((f) => [f, read(f)]), ...pages.map((p) => [`${p} (inline script)`, inline(p)])]) {
+  const opened = (src.match(/\{\s*es:/g) || []).length, complete = [...src.matchAll(full)];
+  if (opened !== complete.length) err(`${f}: ${opened - complete.length} string(s) without all of es, ca, en (in that order)`);
+  for (const m of complete) if (m.slice(1).some((s) => s.length <= 2)) err(`${f}: empty translation near ${m[0].slice(0, 40)}`);
+}
+
+// ---------- the quiz's question bank ----------
+const qFiles = readdirSync(join(root, 'games/quiz')).filter((f) => /^questions-[a-z]\.js$/.test(f)).sort().map((f) => `games/quiz/${f}`);
+const BANK = load(...qFiles).ECO_QUESTIONS || [];
+const CATS = ['A', 'B', 'C', 'D', 'E'], TIERS = [1, 2, 3];
+const ids = new Set(), count = {};
+for (const q of BANK) {
+  const w = `question ${q.id}`;
+  if (!/^[a-e]-\d{2,3}$/.test(q.id || '') || ids.has(q.id)) err(`${w}: id missing, not like a-01 or repeated`);
+  ids.add(q.id);
+  if (!CATS.includes(q.cat)) err(`${w}: cat must be one of ${CATS.join(', ')}`);
+  else if (q.id[0] !== q.cat.toLowerCase()) err(`${w}: the id does not start with its category ${q.cat}`);
+  if (!TIERS.includes(q.tier)) err(`${w}: tier must be 1, 2 or 3`);
+  if (!/^(ECO|EEAE|EDMN)-[A-E]\d?$/.test(q.src || '')) err(`${w}: src must be a syllabus tag from docs/curriculum.md (ECO-A, EEAE-A1…)`);
+  for (const k of ['topic', 'q', 'why', 'hint']) tri(q[k], `${w} ${k}`);
+  if (!Array.isArray(q.options) || q.options.length !== 4) err(`${w}: needs exactly 4 options (the first is the right one)`);
+  else {
+    q.options.forEach((o, i) => tri(o, `${w} option ${i + 1}`));
+    for (const l of LANGS) if (new Set(q.options.map((o) => o?.[l])).size !== 4) err(`${w}: two options are the same in ${l}`);
+  }
+  count[`${q.cat}${q.tier}`] = (count[`${q.cat}${q.tier}`] || 0) + 1;
+}
+// A run takes 5 questions of each tier and mixes all five categories.
+for (const t of TIERS) {
+  if (BANK.filter((q) => q.tier === t).length < 5) err(`question bank: fewer than 5 questions of tier ${t}`);
+  for (const c of CATS) if (!count[`${c}${t}`]) err(`question bank: no tier ${t} question in category ${c}`);
+}
+
+// ---------- the version, the id and the changelog ----------
+const app = read('shared/app.js'), sw = read('sw.js'), html = read('index.html'), changelog = read('CHANGELOG.md');
+const VERSION = app.match(/const VERSION = '([^']+)'/)?.[1];
+// This app's headings use an em dash: ## [x.y.z] — YYYY-MM-DD (the skeleton's form, with a hyphen, works too).
+const releases = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] [-—] (\d{4}-\d{2}-\d{2})$/gm)].map((m) => m[1]);
+const CACHE = sw.match(/const CACHE = '([^']+)'/)?.[1];
+if (!/^\d+\.\d+\.\d+$/.test(VERSION || '')) err(`shared/app.js: VERSION ${VERSION} is not x.y.z`);
+if (releases[0] !== VERSION) err(`shared/app.js VERSION ${VERSION} != newest CHANGELOG.md entry ${releases[0]} (heading: ## [x.y.z] — YYYY-MM-DD)`);
+if (CACHE !== `${ID}-${VERSION}`) err(`sw.js CACHE ${CACHE} != ${ID}-${VERSION}`);
+if (json('package.json').name !== ID) err(`package.json name != ${ID}`);
+if (!html.includes(`'${ID}.intro'`)) err(`index.html: the intro key must be '${ID}.intro'`);
+if (!app.includes(`localStorage.getItem('${STORE}.' + k)`)) err(`shared/app.js: the store must keep the '${STORE}.' prefix`);
+if (!read('shared/audio.js').includes(`'${STORE}.muted'`)) err(`shared/audio.js: the mute key must be '${STORE}.muted'`);
+
+// ---------- games.js and news.js ----------
+const games = load('games.js').ECO_GAMES || [];
+if (!games.length) err('games.js: no games');
+const gameIds = new Set();
+for (const g of games) {
+  const w = `game ${g.id}`;
+  if (!/^[a-z0-9-]+$/.test(g.id || '') || gameIds.has(g.id)) err(`${w}: id missing, not kebab-case or repeated`);
+  gameIds.add(g.id);
+  if (!['live', 'soon'].includes(g.status)) err(`${w}: status must be 'live' or 'soon'`);
+  if (g.status === 'live' && !existsSync(join(root, g.path || '-', 'index.html'))) err(`${w}: path ${g.path} has no index.html`);
+  if (!g.icon) err(`${w}: no icon`);
+  tri(g.name, `${w} name`); tri(g.tagline, `${w} tagline`);
+}
+const news = load('news.js').ECO_NEWS || [];
+news.forEach((n, i) => {
+  const w = `news ${n.id}`;
+  if (!Number.isInteger(n.id) || (i && n.id >= news[i - 1].id)) err(`${w}: ids must be whole numbers, newest (highest) first`);
+  if (!releases.includes(n.version)) err(`${w}: version ${n.version} is not in CHANGELOG.md`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(n.date || '')) err(`${w}: date must be YYYY-MM-DD`);
+  if (!n.emoji) err(`${w}: no emoji`);
+  tri(n.text, `${w} text`);
+});
+
+// ---------- the service worker's file list ----------
+const precache = JSON.parse(`[${sw.match(/const PRECACHE = \[([\s\S]*?)\];/)?.[1].replace(/'/g, '"').replace(/,\s*$/, '') || ''}]`)
+  .map((f) => f.replace(/^\.\//, ''));
+for (const f of precache) if (f && !existsSync(join(root, f.endsWith('/') ? `${f}index.html` : f))) err(`sw.js PRECACHE: ./${f} does not exist`);
+for (const page of pages) {
+  if (!precache.includes(page)) err(`sw.js PRECACHE: ${page} is missing`);
+  const dir = posix.dirname(page);
+  const loaded = [...read(page).matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)].map((m) => m[1]).filter((u) => !/^https?:/.test(u));
+  for (const u of loaded) {
+    const f = posix.normalize(posix.join(dir, u));
+    if (!precache.includes(f) && !f.endsWith('og.png') && !f.endsWith('-512.png')) err(`${page} loads ${u}, which is not in sw.js PRECACHE`);
+  }
+}
+for (const f of [...scriptFiles, ...qFiles]) if (!precache.includes(f)) err(`${f} is not in sw.js PRECACHE`);
+
+// ---------- index.html: browser-facing conventions ----------
+const tag = (re, what) => { const m = html.match(re); if (!m) err(`index.html: no ${what}`); return m?.[1]; };
+if (/(?:src|href)="\//.test(html)) err('index.html: an absolute path (/…): use relative paths, the app lives under /economics-game/');
+tag(/<html lang="(es|ca|en)"/, '<html lang> set to the default language');
+tag(/name="viewport" content="[^"]*viewport-fit=cover/, 'viewport with viewport-fit=cover (safe areas)');
+const title = tag(/<title>([^<]+)<\/title>/, '<title>');
+if (title && !/^.+ · .+$/.test(title)) err(`index.html: <title> must be "Name · Mascot", is "${title}"`);
+const description = tag(/<meta name="description" content="([^"]{20,})">/, 'meta description (one sentence)');
+tag(/<meta name="theme-color" content="(#\w+)" media="\(prefers-color-scheme: light\)">/, 'light theme-color');
+tag(/<meta name="theme-color" content="(#\w+)" media="\(prefers-color-scheme: dark\)">/, 'dark theme-color');
+tag(/<link rel="icon" href="(icons\/icon\.svg)" type="image\/svg\+xml">/, 'SVG favicon icons/icon.svg');
+tag(/<link rel="icon" href="(icons\/favicon-32\.png)"/, 'PNG favicon fallback icons/favicon-32.png');
+tag(/<link rel="apple-touch-icon" href="([^"]+)">/, 'apple-touch-icon');
+tag(/<link rel="manifest" href="(manifest\.webmanifest)">/, 'manifest link');
+const ogUrl = tag(/<meta property="og:url" content="(https:\/\/[^"]+\/)">/, 'og:url');
+if (ogUrl && ogUrl !== `https://grojasv.github.io/${ID}/`) err(`index.html: og:url ${ogUrl} != https://grojasv.github.io/${ID}/`);
+tag(/<meta property="og:type" content="(website)">/, 'og:type website');
+if (tag(/<meta property="og:title" content="([^"]+)">/, 'og:title') !== title) err('index.html: og:title must match <title>');
+tag(/<meta property="og:description" content="([^"]+)">/, 'og:description');
+const ogImage = tag(/<meta property="og:image" content="([^"]+)">/, 'og:image');
+if (ogImage && !ogImage.startsWith(`${ogUrl}icons/og.png`)) err(`index.html: og:image must be ${ogUrl}icons/og.png (absolute)`);
+tag(/<meta property="og:image:width" content="(1200)">/, 'og:image:width 1200');
+tag(/<meta property="og:image:height" content="(630)">/, 'og:image:height 630');
+tag(/<meta name="twitter:card" content="(summary_large_image)">/, 'twitter:card summary_large_image');
+const png = (f) => { const b = readFileSync(join(root, f)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+if (!existsSync(join(root, 'icons/og.png'))) err('icons/og.png is missing');
+else if (png('icons/og.png').join('x') !== '1200x630') err(`icons/og.png is ${png('icons/og.png').join('x')}, not 1200x630`);
+
+// ---------- manifest ----------
+const manifest = json('manifest.webmanifest');
+for (const k of ['name', 'short_name', 'description', 'start_url', 'scope', 'display', 'background_color', 'theme_color']) if (!manifest[k]) err(`manifest: no ${k}`);
+if (manifest.start_url !== './' || manifest.scope !== './') err('manifest: start_url and scope must be "./"');
+if (description && manifest.description !== description) err('manifest: description must match the meta description in index.html');
+for (const i of manifest.icons || []) {
+  if (!existsSync(join(root, i.src))) err(`manifest: ${i.src} does not exist`);
+  else if (i.src.endsWith('.png') && png(i.src).join('x') !== i.sizes) err(`manifest: ${i.src} is ${png(i.src).join('x')}, not ${i.sizes}`);
+}
+if (!(manifest.icons || []).some((i) => i.purpose === 'maskable')) err('manifest: no maskable icon');
+
+if (errors.length) { console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s)`); process.exit(1); }
+console.log(`validate: ok (version ${VERSION}, ${BANK.length} questions, ${games.length} game(s), ${news.length} news, ${precache.length} precached files)`);
