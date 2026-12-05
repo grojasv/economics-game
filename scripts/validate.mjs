@@ -78,8 +78,10 @@ if (!/^\d+\.\d+\.\d+$/.test(VERSION || '')) err(`shared/app.js: VERSION ${VERSIO
 if (releases[0] !== VERSION) err(`shared/app.js VERSION ${VERSION} != newest CHANGELOG.md entry ${releases[0]} (heading: ## [x.y.z] — YYYY-MM-DD)`);
 if (CACHE !== `${ID}-${VERSION}`) err(`sw.js CACHE ${CACHE} != ${ID}-${VERSION}`);
 if (json('package.json').name !== ID) err(`package.json name != ${ID}`);
-if (!html.includes(`'${ID}.intro'`)) err(`index.html: the intro key must be '${ID}.intro'`);
-if (!app.includes(`localStorage.getItem('${STORE}.' + k)`)) err(`shared/app.js: the store must keep the '${STORE}.' prefix`);
+if (!html.includes(`kit/intro.js" data-id="${ID}"`)) err(`index.html: the intro (kit/intro.js) must have data-id="${ID}"`);
+const appJson = json('app.json');
+if (appJson.id !== ID || appJson.prefix !== STORE) err(`app.json: id must be ${ID} and prefix ${STORE}`);
+if (!app.includes(`const STORE = '${STORE}'`) || !app.includes('Kit.store(STORE)')) err(`shared/app.js: the store must keep the '${STORE}.' prefix (Kit.store(STORE))`);
 if (!read('shared/audio.js').includes(`'${STORE}.muted'`)) err(`shared/audio.js: the mute key must be '${STORE}.muted'`);
 
 // ---------- games.js and news.js ----------

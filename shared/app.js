@@ -1,57 +1,40 @@
-// Shared runtime for every page: language, mascot, animations, PWA install,
-// update check. Exposed as window.Eco.
+// Shared runtime for every page: language, mascot, animations, toast, update check, costumes and secrets,
+// on the RV Labs kit (kit/core.js, update.js, i18n.js, season.js and secrets.js load before this file). Exposed as window.Eco.
 (() => {
   const VERSION = '0.4.4'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
   const REPO = 'https://github.com/grojasv/economics-game';
   const LANGS = ['es', 'ca', 'en'];
   const LANG_LABEL = { es: 'ES', ca: 'CA', en: 'EN' };
 
-  // ---------- store ----------
-  const store = {
-    get(k, d) { try { const v = localStorage.getItem('eco.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-    set(k, v) { try { localStorage.setItem('eco.' + k, JSON.stringify(v)); } catch { /* private mode */ } },
-  };
+  // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
+  const ID = 'economics-game'; // the repo name: intro key, cache name, URL
+  const STORE = 'eco'; // the storage prefix this app has always used (never rename it: players' data lives there)
+  const NAME = 'Economics Game';
+  // The RV Labs kit (kit/, docs/KIT.md in the skeleton) does the shared parts: storage, languages, updates, costumes,
+  // secrets (and, on the hub, the intro, install, What's new and backup). This file keeps what is Duro's own.
+  Kit.config({ id: ID, name: NAME, version: VERSION, prefix: STORE });
 
-  // ---------- language ----------
-  function detectLang() {
-    const saved = store.get('lang');
-    if (LANGS.includes(saved)) return saved;
-    for (const l of navigator.languages || [navigator.language || 'es']) {
-      const code = String(l).slice(0, 2).toLowerCase();
-      if (LANGS.includes(code)) return code;
-    }
-    return 'es';
-  }
-  let lang = detectLang();
-  const langListeners = [];
+  // ---------- store: every key under eco. ----------
+  const store = Kit.store(STORE);
+
+  // ---------- language: the saved choice, else the phone's, else Spanish ----------
   // t({es, ca, en}) or t('key') from the page dictionary registered with Eco.dict()
-  let dictionary = {};
-  function t(x) {
-    const o = typeof x === 'string' ? dictionary[x] : x;
-    if (!o) return typeof x === 'string' ? x : '';
-    return o[lang] ?? o.es ?? '';
-  }
+  const dictionary = {};
+  const L = Kit.i18n({ langs: LANGS, store, strings: dictionary });
+  const t = (x, vars) => L.t(x, vars);
   function applyI18n(root = document) {
     root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
     if (dictionary.docTitle) document.title = t('docTitle');
     root.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
-    document.documentElement.lang = lang;
+    document.documentElement.lang = L.lang;
   }
-  function setLang(l) {
-    if (!LANGS.includes(l) || l === lang) return;
-    lang = l; store.set('lang', l);
-    applyI18n();
-    langListeners.forEach((fn) => fn(l));
-  }
+  L.onChange(() => applyI18n());
+  function setLang(l) { if (LANGS.includes(l) && l !== L.lang) L.set(l); }
   function langSwitch(el) {
     el.classList.add('lang-switch');
     el.setAttribute('role', 'group');
-    const render = () => {
-      el.innerHTML = LANGS.map((l) => `<button type="button" data-l="${l}" aria-pressed="${l === lang}">${LANG_LABEL[l]}</button>`).join('');
-    };
-    el.addEventListener('click', (e) => { const b = e.target.closest('button[data-l]'); if (b) setLang(b.dataset.l); });
-    langListeners.push(render);
-    render();
+    el.innerHTML = LANGS.map((l) => `<button type="button" data-lang="${l}">${LANG_LABEL[l]}</button>`).join('');
+    L.switcher(el); // aria-pressed on the current one; a tap switches
   }
 
   // ---------- motion ----------
@@ -154,57 +137,27 @@
     box._t = setTimeout(() => box.classList.remove('show'), ms);
   }
 
-  // ---------- PWA: service worker + update check ----------
-  const appScript = document.currentScript;
-  let installEvt = null;
-  const installListeners = [];
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && appScript) {
-    let hadController = !!navigator.serviceWorker.controller;
-    navigator.serviceWorker.register(new URL('../sw.js', appScript.src)).then((reg) => {
-      const check = () => reg.update().catch(() => { /* offline */ });
-      // Check for a new version on every open and every time the app comes back.
-      check();
-      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
-    }).catch(() => { /* unsupported */ });
-    // A new version took over: reload once so the page runs the new code, but never
-    // in the middle of a game (Eco.setBusy): then it waits until the game says it's free.
-    // The first install claims a page that was running without a worker: same code, so no reload. Only that
-    // first change is skipped: a release that comes out while this page is still open must reload it too.
-    navigator.serviceWorker.addEventListener('controllerchange', () => {
-      if (!hadController) { hadController = true; return; }
-      if (reloadState !== 'none') return;
-      if (busy) { reloadState = 'pending'; return; }
-      reloadState = 'done';
-      location.reload();
-    });
-  }
-  let busy = false, reloadState = 'none';
-  function setBusy(b) {
-    busy = !!b;
-    if (!busy && reloadState === 'pending') { reloadState = 'done'; location.reload(); }
-  }
-  addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    installEvt = e;
-    installListeners.forEach((fn) => fn(true));
-  });
-  addEventListener('appinstalled', () => { installEvt = null; installListeners.forEach((fn) => fn(false)); });
-  const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-  const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  async function install() {
-    if (!installEvt) return false;
-    installEvt.prompt();
-    const { outcome } = await installEvt.userChoice;
-    installEvt = null;
-    installListeners.forEach((fn) => fn(false));
-    return outcome === 'accepted';
-  }
-
+  // ---------- updates: the kit checks on every return and reloads once when a new version takes over, ----------
+  // never in the middle of a game: a game holds Eco.setBusy(true, 'quiz') and lets go on its start screen.
+  Kit.update.start();
+  const setBusy = (b, who = 'game') => Kit.update.busy(!!b, who);
   // True once after the running version changed (never on a first visit).
-  function consumeJustUpdated() {
-    const lastSeen = store.get('lastVersion');
-    store.set('lastVersion', VERSION);
-    return !!lastSeen && lastSeen !== VERSION;
+  const consumeJustUpdated = () => Kit.update.justUpdated({ version: VERSION, store });
+
+  // ---------- secrets: five quick taps on Duro, the party (Konami code, or a long press on the hub's version) ----------
+  // Never while a game is on (Kit.update.isBusy). Duro does not speak: his lines show in the toast.
+  const SECRET = [
+    { es: '¡Eh, que no soy una máquina tragaperras!', ca: 'Ei, que no sóc una escurabutxaques!', en: 'Hey, I am not a slot machine!' },
+    { es: 'Tanto toque me va a devaluar.', ca: 'Tant de toc em devaluarà.', en: 'All this poking will devalue me.' },
+    { es: 'Cara o cruz… siempre cara, que es mi lado bueno.', ca: 'Cara o creu… sempre cara, que és el meu costat bo.', en: 'Heads or tails… always heads, it is my good side.' },
+    { es: 'Shhh: el secreto del interés compuesto es la paciencia.', ca: 'Xxt: el secret de l’interès compost és la paciència.', en: 'Shhh: the secret of compound interest is patience.' },
+  ];
+  let lastSecret = -1;
+  function secretLine() {
+    let i = Math.floor(Math.random() * SECRET.length);
+    if (i === lastSecret) i = (i + 1) % SECRET.length;
+    lastSecret = i;
+    return t(SECRET[i]);
   }
 
   // Fail-safe for the fade-in: if the browser doesn't run the animation (some phones, power
@@ -213,15 +166,20 @@
   function settle(root = document) {
     setTimeout(() => root.querySelectorAll('.rise').forEach((el) => el.classList.remove('rise')), 1500);
   }
-  document.addEventListener('DOMContentLoaded', () => { applyI18n(); initHosts(); settle(); });
+  // The kit speaks through Duro's toast (plain text in, escaped here).
+  Kit.config({ toast: (text) => toast(Kit.esc(text)), say: (text) => toast(`🪙 ${Kit.esc(text)}`, 4200) });
+  document.addEventListener('DOMContentLoaded', () => {
+    applyI18n(); initHosts(); settle();
+    Kit.season.start(); // seasonal costumes on every Duro (app.json costume), now and whenever one is drawn later
+    Kit.secrets.start({ mascot: 'svg.duro', trigger: '#version', line: secretLine });
+  });
 
   window.Eco = {
-    VERSION, REPO, LANGS,
-    get lang() { return lang; }, setLang, t, onLang: (fn) => langListeners.push(fn),
-    dict(d) { dictionary = { ...dictionary, ...d }; applyI18n(); },
+    VERSION, ID, STORE, NAME, REPO, LANGS,
+    get lang() { return L.lang; }, setLang, t, onLang: (fn) => L.onChange(fn),
+    dict(d) { Object.assign(dictionary, d); applyI18n(); },
     applyI18n, langSwitch, store, toast,
     mascotSVG, initHosts, react, blink,
-    canInstall: () => !!installEvt, onInstallable: (fn) => installListeners.push(fn), install, isStandalone, isIOS,
     consumeJustUpdated, setBusy, settle,
   };
 })();

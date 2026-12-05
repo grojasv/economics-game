@@ -26,6 +26,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- The intro is decided here, before the first paint (a blocking script), so the hub never flashes before it. -->
+  <script src="kit/intro.js" data-id="economics-game"></script>
+  <link rel="stylesheet" href="kit/kit.css">
   <link rel="stylesheet" href="shared/styles.css">
   <style>
     .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(14px + env(safe-area-inset-top)) 0 6px; }
@@ -83,12 +86,14 @@
     footer { margin-top: 40px; padding: 16px 0 calc(22px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--ink); font-size: .82rem; color: var(--ink-soft); }
     footer .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; }
     footer button { background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
-    footer .version { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+    footer .version { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
     footer .rv { font-size: .72rem; letter-spacing: .04em; text-decoration: none; opacity: .7; }
     footer .rv:hover { opacity: 1; text-decoration: underline; }
 
     /* Intro: once per app open, hub only (~2 s). Duro is tossed in and lands, the name is stamped, the hub comes in.
-       A tap skips it. Not shown with prefers-reduced-motion. ?intro in the URL forces it. */
+       A tap skips it. Not shown with prefers-reduced-motion. ?intro in the URL forces it. kit/intro.js decides it in <head>
+       (the class intro on <html> hides the hub from the first paint) and Kit.intro.play draws the layer below. */
+    .intro body > :not(.eco-intro) { visibility: hidden; }
     .eco-intro {
       position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px;
       background-color: var(--paper);
@@ -119,15 +124,18 @@
     @keyframes intro-ring { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.8); } }
     @keyframes intro-stamp { 0% { opacity: 0; transform: rotate(-9deg) scale(1.9); } 100% { opacity: 1; transform: rotate(-2deg) scale(1); } }
     @keyframes intro-out { to { opacity: 0; transform: scale(1.04); } }
-    .wrap.hub-in { animation: rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .hub-in .wrap { animation: rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
 
     .news { list-style: none; margin: 0; padding: 0; }
     .news li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px dashed var(--rule); }
     .news li:last-child { border-bottom: 0; }
-    .news .e { font-size: 1.5rem; line-height: 1; }
-    .news .meta { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
+    /* What's new is the kit's sheet (Kit.news): its entries are li.card, drawn here as the plain list they always were. */
+    .news li.card { min-height: 0; padding: 14px 0; background: none; border: 0; border-bottom: 1px dashed var(--rule); border-radius: 0; box-shadow: none; overflow: visible; cursor: auto; transform: none; transition: none; }
+    .news li.card:last-child { border-bottom: 0; }
+    .news .news-emoji { font-size: 1.5rem; line-height: 1; }
+    .news small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
     .news p { margin: 4px 0 0; line-height: 1.45; }
-    .sheet-foot { margin-top: 10px; font-size: .85rem; }
+    .kit-clog-link { margin: 10px 0 0; font-size: .85rem; }
 
     @media (max-width: 420px) {
       .hero { grid-template-columns: 104px 1fr; gap: 14px; }
@@ -141,18 +149,6 @@
   </style>
 </head>
 <body>
-  <script>
-    // Decide on the intro before the hub paints, so the hub never flashes first. The layer is filled in below.
-    (() => {
-      const KEY = 'economics-game.intro', forced = /[?&]intro\b/.test(location.search);
-      let seen = !forced;
-      try { if (!forced) seen = !!sessionStorage.getItem(KEY); sessionStorage.setItem(KEY, '1'); } catch { /* private mode: no intro */ }
-      if (seen || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const box = document.createElement('div');
-      box.className = 'eco-intro'; box.id = 'intro'; box.setAttribute('aria-hidden', 'true');
-      document.body.append(box);
-    })();
-  </script>
   <div class="wrap">
     <header class="top">
       <a class="brand" href="./"><b data-i18n="title">Economics Game</b><small data-i18n="kicker">beta</small></a>
@@ -186,23 +182,21 @@
         <button type="button" id="news-link" data-i18n="whatsNew"></button>
         <a id="changelog-link" target="_blank" rel="noopener" data-i18n="changelog"></a>
         <a href="music/" data-i18n="music"></a>
+        <button type="button" id="backup-link"></button>
       </div>
     </footer>
   </div>
 
-  <dialog class="sheet" id="news-sheet" aria-labelledby="news-title">
-    <div class="sheet-head">
-      <h2 id="news-title" data-i18n="whatsNew"></h2>
-      <button class="icon-btn" type="button" id="news-close" data-i18n-aria="close">✕</button>
-    </div>
-    <div class="sheet-body">
-      <ul class="news" id="news-list"></ul>
-      <p class="sheet-foot"><a id="changelog-link-2" target="_blank" rel="noopener" data-i18n="fullChangelog"></a></p>
-    </div>
-  </dialog>
-
   <script src="games.js"></script>
   <script src="news.js"></script>
+  <script src="kit/core.js"></script>
+  <script src="kit/update.js"></script>
+  <script src="kit/install.js"></script>
+  <script src="kit/i18n.js"></script>
+  <script src="kit/news.js"></script>
+  <script src="kit/backup.js"></script>
+  <script src="kit/season.js"></script>
+  <script src="kit/secrets.js"></script>
   <script src="shared/app.js"></script>
   <script>
     const E = window.Eco;
@@ -219,34 +213,22 @@
       games: { es: 'Juegos', ca: 'Jocs', en: 'Games' },
       whatsNew: { es: 'Novedades', ca: 'Novetats', en: "What's new" },
       changelog: { es: 'Registro de cambios', ca: 'Registre de canvis', en: 'Changelog' },
-      fullChangelog: { es: 'Ver el registro técnico completo →', ca: 'Veure el registre tècnic complet →', en: 'See the full technical changelog →' },
       music: { es: '🎵 Sala de música', ca: '🎵 Sala de música', en: '🎵 Music room' },
-      close: { es: 'Cerrar', ca: 'Tancar', en: 'Close' },
       install: { es: 'Instalar', ca: 'Instal·lar', en: 'Install' },
       installText: { es: 'Instálalo como app: abre más rápido y funciona sin conexión.', ca: "Instal·la-ho com a app: s'obre més ràpid i funciona sense connexió.", en: 'Install it as an app: opens faster and works offline.' },
       installIOS: { es: 'En iPhone: Compartir → «Añadir a pantalla de inicio».', ca: "A l'iPhone: Compartir → «Afegir a la pantalla d'inici».", en: 'On iPhone: Share → “Add to Home Screen”.' },
       soonTap: { es: 'Todavía en la ceca. ¡Paciencia!', ca: 'Encara a la seca. Paciència!', en: 'Still at the mint. Patience!' },
       updated: { es: 'Actualizado a la versión', ca: 'Actualitzat a la versió', en: 'Updated to version' },
       soonStamp: { es: 'Próximamente', ca: 'Aviat', en: 'Coming soon' },
+      bkScores: { es: '{n} partidas en tu ranking', ca: '{n} partides al teu rànquing', en: '{n} runs in your ranking' },
+      bkNoScores: { es: 'Ninguna partida en el ranking', ca: 'Cap partida al rànquing', en: 'No runs in the ranking' },
     });
 
-    // Intro (the layer was added at the top of <body> if it plays this time)
-    const introBox = document.getElementById('intro');
-    if (introBox) {
-      introBox.innerHTML = `<div class="intro-stage"><div class="intro-duro">${E.mascotSVG('happy')}</div>`
-        + `<div class="intro-ring"></div><div class="intro-name">${E.t('title')}</div></div>`;
-      const wrap = document.querySelector('.wrap');
-      let gone = false;
-      const leave = (fast) => {
-        if (gone) return; gone = true;
-        introBox.classList.add(fast ? 'skip' : 'out');
-        wrap.classList.add('hub-in');
-        setTimeout(() => introBox.remove(), fast ? 160 : 320);
-        setTimeout(() => wrap.classList.remove('hub-in'), 600);
-      };
-      introBox.addEventListener('pointerdown', () => leave(true));
-      setTimeout(leave, 1750);
-    }
+    // Intro: kit/intro.js decided in <head> whether it plays this time; this draws it (nothing when it does not).
+    Kit.intro.play({
+      html: `<div class="intro-stage"><div class="intro-duro">${E.mascotSVG('happy')}</div><div class="intro-ring"></div><div class="intro-name">${E.t('title')}</div></div>`,
+      ms: 1750, layerClass: 'eco-intro',
+    });
 
     // Mascot
     const mascot = document.getElementById('mascot');
@@ -279,56 +261,58 @@
     document.getElementById('version').textContent = 'v' + E.VERSION;
     const changelogURL = E.REPO + '/blob/main/CHANGELOG.md';
     document.getElementById('changelog-link').href = changelogURL;
-    document.getElementById('changelog-link-2').href = changelogURL;
 
-    // What's new
-    const news = window.ECO_NEWS || [];
+    // What's new (Kit.news): the dot while the newest entry is unseen; the sheet, with the technical changelog on GitHub.
+    // A first visit counts everything as seen; a returning player (who has run the app before) gets the newest entry as news.
+    Kit.strings({ changelog: { es: 'Ver el registro técnico completo →', ca: 'Veure el registre tècnic complet →', en: 'See the full technical changelog →' } });
+    const news = Kit.news.create({ items: window.ECO_NEWS || [], store: E.store, returning: () => E.store.get('lastVersion') != null });
     const newsBtn = document.getElementById('news-btn');
-    const sheet = document.getElementById('news-sheet');
-    const latestId = news.reduce((m, n) => Math.max(m, n.id), 0);
-    function renderNews() {
-      document.getElementById('news-list').innerHTML = news.map((n) => `
-        <li><span class="e">${n.emoji}</span><div>
-          <div class="meta">v${n.version} · ${new Date(n.date + 'T12:00').toLocaleDateString(E.lang, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-          <p>${E.t(n.text)}</p></div></li>`).join('');
-    }
     function renderDot() {
       newsBtn.querySelector('.dot')?.remove();
-      if (latestId > E.store.get('newsSeen', 0)) newsBtn.insertAdjacentHTML('beforeend', '<span class="dot"></span>');
+      if (news.unseen()) newsBtn.insertAdjacentHTML('beforeend', '<span class="dot"></span>');
     }
     function openNews() {
-      renderNews();
-      sheet.showModal();
-      E.store.set('newsSeen', latestId);
+      news.sheet({ changelog: changelogURL });
       renderDot();
     }
     newsBtn.addEventListener('click', openNews);
     document.getElementById('news-link').addEventListener('click', openNews);
-    document.getElementById('news-close').addEventListener('click', () => sheet.close());
-    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
     renderDot();
+
+    // Your data (Kit.backup): export to a file and import it back, from the footer. Every key under eco. but lastVersion.
+    Kit.backup.start({
+      more: false,
+      describe: (data) => {
+        const scores = Array.isArray(data['quiz.scores']) ? data['quiz.scores'] : [];
+        return [scores.length ? E.t('bkScores').replace('{n}', scores.length) : E.t('bkNoScores')];
+      },
+    });
+    const backupLink = document.getElementById('backup-link');
+    const renderBackupLink = () => { backupLink.textContent = `💾 ${Kit.t('bkTitle')}`; };
+    backupLink.addEventListener('click', () => Kit.backup.open());
+    renderBackupLink();
 
     // Install
     const install = document.getElementById('install');
     const installText = document.getElementById('install-text');
     const installBtn = document.getElementById('install-btn');
     function renderInstall() {
-      if (E.isStandalone()) { install.classList.remove('show'); return; }
-      if (E.canInstall()) {
+      if (Kit.install.standalone()) { install.classList.remove('show'); return; }
+      if (Kit.install.can()) {
         installText.textContent = E.t('installText'); installBtn.hidden = false; install.classList.add('show');
-      } else if (E.isIOS()) {
+      } else if (Kit.install.isIOS()) {
         installText.textContent = E.t('installIOS'); installBtn.hidden = true; install.classList.add('show');
       } else install.classList.remove('show');
     }
-    E.onInstallable(renderInstall);
-    installBtn.addEventListener('click', () => E.install());
+    Kit.install.onChange(renderInstall);
+    installBtn.addEventListener('click', () => Kit.install.prompt());
     renderInstall();
 
-    E.onLang(() => { renderGrid(); renderInstall(); if (sheet.open) renderNews(); });
+    E.onLang(() => { renderGrid(); renderInstall(); renderBackupLink(); });
 
     // Just updated? Say so once.
     if (E.consumeJustUpdated()) {
-      setTimeout(() => { E.react(mascot, 'flip'); E.toast(`✨ ${E.t('updated')} ${E.VERSION}`); }, introBox ? 2300 : 700);
+      setTimeout(() => { E.react(mascot, 'flip'); E.toast(`✨ ${E.t('updated')} ${E.VERSION}`); }, Kit.intro.on ? 2300 : 700);
     }
   </script>
 </body>

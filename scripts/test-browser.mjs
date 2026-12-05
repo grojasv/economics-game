@@ -38,7 +38,9 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
     if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem(`${store}.muted`, 'true'); }
     navigator.share = async () => {}; navigator.canShare = () => true;
     const probe = () => { // the first frame in which the hub exists: is the intro layer already over it?
-      if (document.querySelector('.wrap')) window.__firstFrame = { intro: !!document.getElementById('intro') };
+      // kit/intro.js decides in <head>: the class intro on <html> hides the hub until the layer is drawn.
+      const wrap = document.querySelector('.wrap');
+      if (wrap) window.__firstFrame = { intro: !!document.getElementById('intro') || (document.documentElement.classList.contains('intro') && getComputedStyle(wrap).visibility === 'hidden') };
       else requestAnimationFrame(probe);
     };
     requestAnimationFrame(probe);
@@ -95,7 +97,7 @@ async function answerRight(page) { // the right option is always data-oi="0" (th
   await page.locator('.ans[data-oi="0"]').click();
   await page.locator('#reveal').waitFor({ state: 'visible', timeout: 4000 });
 }
-const HUB = ['.top', '.brand', '.lang-switch', '#news-btn', '.hero', '#mascot', '.bubble', '.section-title', '#grid .card', 'footer .row', 'footer .version', 'footer .rv'];
+const HUB = ['.top', '.brand', '.lang-switch', '#news-btn', '.hero', '#mascot', '.bubble', '.section-title', '#grid .card', 'footer .row', 'footer .version', 'footer .rv', '#backup-link'];
 const BAR = ['.lang-switch', '#sound-btn'];
 
 // ---------- every screen at both phone sizes, light and dark ----------
@@ -104,8 +106,12 @@ for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [fals
     await hub(page);
     await fits(page, HUB, 'hub');
     await page.locator('#news-btn').click();
-    await page.locator('#news-sheet .news li').first().waitFor();
-    await fits(page, ['#news-sheet', '.news li', '.news p', '#news-close'], 'What\'s new');
+    await page.locator('.kit-news-sheet .kit-news li').first().waitFor();
+    await fits(page, ['.kit-news-sheet', '.kit-news li', '.kit-news p', '.kit-sheet-x', '.kit-clog-link a'], 'What\'s new');
+    await page.locator('.kit-sheet-x').click();
+    await page.locator('#backup-link').click();
+    await page.locator('.kit-backup .kit-bk-export').waitFor();
+    await fits(page, ['.kit-backup', '.kit-bk-hint', '.kit-bk-export', '.kit-bk-import', '.kit-sheet-x'], 'Your data');
     await page.goto(QUIZ);
     await page.locator('#play-btn').waitFor();
     await fits(page, [...BAR, '.start-hero', '.start-lead', '#play-btn', '#rank-btn', '.switch'], 'quiz start');
@@ -176,7 +182,7 @@ await test('intro: covers the hub from the first frame, a tap skips it, no repla
   await page.goto(URL_);
   await page.locator('#intro .intro-duro svg').waitFor();
   const first = await page.evaluate(() => window.__firstFrame);
-  assert.ok(first.intro, 'the intro layer is there in the first frame (the hub never flashes)');
+  assert.ok(first.intro, 'the hub is hidden behind the intro from the first frame (it never flashes)');
   const cover = await page.locator('#intro').evaluate((e) => { const r = e.getBoundingClientRect(); return r.width >= innerWidth && r.height >= innerHeight && getComputedStyle(e).position === 'fixed'; });
   assert.ok(cover, 'the intro covers the whole screen');
   await page.mouse.click(8, 600); // a tap anywhere
@@ -209,16 +215,16 @@ await test('languages: ES from the phone, EN and CA by tap, remembered, the game
   await hub(page);
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'es', 'Spanish from the phone\'s language');
   assert.equal((await page.locator('.brand b').innerText()).trim(), 'Juego de Economía');
-  await page.locator('.lang-switch [data-l=en]').click();
+  await page.locator('.lang-switch [data-lang=en]').click();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en');
   assert.equal((await page.locator('.brand b').innerText()).trim(), 'Economics Game');
   assert.match(await page.locator('#grid .card').innerText(), /Cash Out\?/);
-  assert.equal(await page.locator('.lang-switch [data-l=en]').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.lang-switch [data-lang=en]').getAttribute('aria-pressed'), 'true');
   assert.equal(await stored(page, 'lang'), 'en');
   await page.reload();
   await page.locator('#grid .card').waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.lang), 'en', 'the choice is remembered');
-  await page.locator('.lang-switch [data-l=ca]').click();
+  await page.locator('.lang-switch [data-lang=ca]').click();
   assert.equal((await page.locator('.brand b').innerText()).trim(), "Joc d'Economia");
   await page.goto(QUIZ);
   assert.equal((await page.locator('#s-start h1').innerText()).trim(), "T'ho emportes?", 'the quiz opens in the chosen language');
@@ -233,11 +239,17 @@ await test('hub: footer, What\'s new and its dot, a tap on Duro', {}, async (pag
   assert.equal(await rv.getAttribute('href'), 'https://rvlabs.app/');
   assert.equal((await rv.innerText()).trim(), 'RV Labs');
   assert.match(await page.locator('#changelog-link').getAttribute('href'), /\/CHANGELOG\.md$/);
+  assert.equal(await page.locator('#news-btn .dot').count(), 0, 'a first visit: nothing is new to a new player, no dot');
+  // A returning player (who ran an earlier version) but never opened What's new: the newest entry is news.
+  await page.evaluate((s) => { localStorage.removeItem(`${s}.newsSeen`); localStorage.setItem(`${s}.lastVersion`, '"0.4.4"'); }, STORE);
+  await page.reload();
+  await page.locator('#grid .card').waitFor();
   assert.equal(await page.locator('#news-btn .dot').count(), 1, 'unseen news: a dot on the button');
   await page.locator('#news-link').click();
-  assert.ok(await page.locator('#news-sheet').evaluate((d) => d.open), 'What\'s new opens');
-  assert.ok(await page.locator('#news-list li').count() >= 1);
-  await page.locator('#news-close').click();
+  assert.ok(await page.locator('dialog.kit-news-sheet').evaluate((d) => d.open), 'What\'s new opens');
+  assert.equal(await page.locator('.kit-news li').count(), (await page.evaluate(() => window.ECO_NEWS.length)), 'every entry');
+  assert.match(await page.locator('.kit-clog-link a').getAttribute('href'), /github\.com\/grojasv\/economics-game\/blob\/main\/CHANGELOG\.md$/, 'the technical changelog, on GitHub');
+  await page.locator('.kit-sheet-x').click();
   assert.equal(await page.locator('#news-btn .dot').count(), 0, 'seen news: no dot');
   await page.reload();
   await page.locator('#grid .card').waitFor();

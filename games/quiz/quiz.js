@@ -102,7 +102,7 @@
   function show(id) {
     screens.forEach((s) => { $(s).hidden = s !== id; });
     window.scrollTo(0, 0);
-    E.setBusy(id !== 's-start');   // a new version may reload the page only on the start screen
+    E.setBusy(id !== 's-start', 'quiz');   // a run in progress is busy: no update reload, no secrets until the start screen
   }
 
   // ---------- mascots ----------

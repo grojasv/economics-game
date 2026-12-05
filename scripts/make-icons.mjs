@@ -8,6 +8,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { serve } from './serve.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outArg = process.argv.indexOf('--out');
@@ -22,9 +23,13 @@ let chromium;
 try { ({ chromium } = await import('playwright-core')); } catch { console.error('playwright-core is missing: run `npm install` first'); process.exit(1); }
 const browser = await chromium.launch({ channel: 'chrome' });
 const page = await browser.newPage();
-await page.addScriptTag({ path: join(root, 'shared', 'app.js') });
+// shared/app.js runs on the RV Labs kit, so it loads as the app's pages load it: the kit first, from the app's own server.
+const server = await serve();
+await page.goto(`${server.url}docs/`); // any page of the app's origin (a 404 is fine): the kit works out its base from it
+for (const f of ['kit/core.js', 'kit/update.js', 'kit/i18n.js', 'kit/season.js', 'kit/secrets.js', 'shared/app.js']) await page.addScriptTag({ url: server.url + f });
 const app = await page.evaluate(() => window.Eco.mascotSVG('happy'));
 await page.close();
+await server.close();
 
 const lettered = app.trim().replace(/<text [^>]*>1 &#183; DURO<\/text>/, `<path d="${LETTERING}" fill="#8f5f17"/>`);
 if (lettered === app.trim()) throw new Error('shared/app.js: the "1 · DURO" lettering changed: outline it again (see LETTERING)');

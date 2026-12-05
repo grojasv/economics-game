@@ -130,6 +130,22 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.01e
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px 10px; border-bottom: 1.5px dashed var(--rule); position: sticky; top: 0; background: var(--card); }
 .sheet-body { padding: 8px 20px 20px; }
 
+/* ---------- the kit's sheets (What's new, Your data: Kit.sheet) in the same look ---------- */
+.kit-sheet {
+  margin: auto; width: min(100% - 32px, 560px); border: 1.5px solid var(--ink); border-radius: 18px;
+  box-shadow: 6px 6px 0 var(--ink); padding-bottom: 0; font-family: var(--sans);
+}
+.kit-sheet::backdrop { background: rgba(25, 18, 8, .45); backdrop-filter: blur(2px); }
+.kit-sheet[open] { animation: sheet-in .3s cubic-bezier(.2, .9, .3, 1.1); }
+.kit-sheet-head { padding: 18px 20px 10px; border-bottom: 1.5px dashed var(--rule); background: var(--card); }
+.kit-sheet-head h2 { font-size: 1.5rem; }
+.kit-sheet-x { width: 40px; height: 40px; border: 1.5px solid var(--ink); background: var(--card); font-size: 1.05rem; }
+.kit-sheet-body { padding: 8px 20px 20px; line-height: 1.45; }
+.kit-sheet .kit-bk-hint { color: var(--ink-soft); }
+.kit-sheet .btn.kit-danger { background: var(--red-ink); color: var(--paper); }
+.kit-sheet label.btn { cursor: pointer; }
+.kit-bk-msg { background: color-mix(in srgb, var(--red-ink) 14%, transparent); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
