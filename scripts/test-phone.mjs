@@ -64,9 +64,10 @@ async function test(name, phone, opts, fn) {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const cdp = await ctx.newCDPSession(page);
   const insets = opts.landscape ? { top: 0, bottom: 21, left: phone.insets.top, right: phone.insets.top } : phone.insets;
-  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets }).catch(() => finding('this Chrome cannot simulate safe-area insets'));
+  let simulated = { top: 0, bottom: 0, left: 0, right: 0 }; // an older Chrome cannot simulate them: the checks then run with no insets
+  await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets }).then(() => { simulated = insets; }).catch(() => { if (!findings.some((f) => f.includes('safe-area'))) finding('this Chrome cannot simulate safe-area insets: the inset checks ran without them'); });
   try {
-    await fn(page, ctx, insets);
+    await fn(page, ctx, simulated);
     assert.deepEqual(errors, [], 'page errors');
     passed++;
   } catch (e) {
