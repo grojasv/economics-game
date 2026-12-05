@@ -3,6 +3,14 @@
 // The technical list is CHANGELOG.md.
 window.ECO_NEWS = [
   {
+    id: 5, version: '0.4.4', date: '2026-12-05', emoji: '🌙',
+    text: {
+      es: 'En modo oscuro ya se ven los brazos y las piernas de Duro. Y en móviles pequeños, el botón «Guardar y compartir» cabe entero.',
+      ca: "En mode fosc ja es veuen els braços i les cames d'en Duro. I als mòbils petits, el botó «Desar i compartir» hi cap sencer.",
+      en: 'In dark mode you can now see Duro’s arms and legs. And on small phones the “Save & share” button fits in full.',
+    },
+  },
+  {
     id: 4, version: '0.4.0', date: '2026-12-04', emoji: '🪙',
     text: {
       es: 'Duro te recibe: al abrir la app cae dando vueltas y aterriza en el papel. Toca la pantalla si tienes prisa.',

@@ -4,6 +4,15 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.4.4] — 2026-12-05
+### Fixed
+- **Updates during the first session.** Whether the page had a service worker was decided once, when it opened. After a first install, every later version was ignored until the app was closed and opened again. Now only the first takeover (the install itself, same code) is skipped, so a release that comes out while the app is open reloads it once, as on any later visit. A quiz run in progress still counts as busy: the reload waits until the player is back on the start screen.
+- **Duro in dark mode.** His arms and legs were dark brown (`#3a2a12`) on the dark paper (`#1c1711`) and almost disappeared. In dark mode they are now drawn in the light ink (`--ink-soft`) on the hub, in the intro, in the quiz and in the music room. In light mode Duro is exactly as before, and so are the icons, `docs/mascot.svg`, the link preview and the share card. Both were listed as known issues in 0.4.3 and are now fixed.
+- **End screen at 320 px.** In Spanish the row with the name field and **Guardar y compartir** was about 19 px wider than the screen and the button was cut on the right (in English it also ran past the margin). The form's column can no longer grow past the screen, so the name field gives way and the button fits, in all three languages.
+- Service worker cache `economics-game-0.4.4`.
+### Tested
+- `scripts/test-browser.mjs`: a real service worker test for an update released during the first session, on the quiz with a run in progress (no reload during the run, one reload after it); Duro's arms and legs in light (unchanged colour) and dark (contrast with the paper of at least 4.5:1) on the intro, the hub, the quiz start, a question and the music room; the end screen in ES, CA and EN at 320×568 and 390×844, light and dark, with the known-bug allowance removed. Each new check fails on 0.4.3. Also looked at 375×667.
+
 ## [0.4.3] — 2026-12-05
 Tooling release: nothing a player sees changes.
 ### Changed
@@ -14,10 +23,6 @@ Tooling release: nothing a player sees changes.
 - `scripts/serve.mjs` (`npm start`) serves the app with Node. Tooling is Node and Google Chrome only (`playwright-core`, a dev dependency; the app has none).
 ### Docs
 - `CLAUDE.md` and `docs/DEVELOPMENT.md`: the new cache name in the release steps, `npm test` before every commit, the tests and the icon script. `docs/quiz-spec.md`: the question format as the files have it (one file per category, a `topic`, the first option is the right one).
-### Known issues (found by the new tests, not fixed here)
-- At 320 px wide, the end screen's **Guardar y compartir** button (Spanish) does not fit next to the name field: the row is about 19 px wider than the screen and the button is cut on the right. The browser test reports it as a known bug.
-- In dark mode Duro's arms and legs are dark brown (`#3a2a12`) on the dark paper (`#1c1711`), so they almost disappear.
-
 ## [0.4.2] — 2026-12-05
 ### Changed
 - The **RV Labs** link in the footer and the README now goes straight to https://rvlabs.app/, the site's new address.
