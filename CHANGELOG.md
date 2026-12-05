@@ -4,6 +4,11 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.7.1] — 2026-12-05
+### Changed
+- **Kit 1.3.1** (from 1.3.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `economics-game-0.7.1`.
+
 ## [0.7.0] — 2026-12-05
 ### Added
 - **Duro's jingle** (kit 1.3.0 `kit/sound.js`, `app.json` `sound`): a quiz-show sting in an organ, in the show's key: a quick run up D minor (D5 F5 A5 D6), the music's restless half-step (Bb5 to A5), then the D major chord the show's music never reaches (D5+F#5+A5+D6), 1.2 s at 200 bpm; the palette is in the same organ, two semitones up. It plays when Duro is tapped (hub, quiz, music room) and at the top prize (`win`, a fanfare that ends on it). Right and wrong answers are now the kit's `success` and `error` (they replace the app's `right` and `wrong`, which did the same job), and a fall to the safety net ends on `error`. Vibration on Android at the same moments. The show's own effects stay: final answer (`lock`), helps, cash register, the high-stakes sting at step 11, the clock's last seconds and time up. Play no longer makes a tap sound (`tap` and the app's `win` are deleted).
