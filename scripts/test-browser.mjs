@@ -38,9 +38,9 @@ async function test(name, { width = 390, height = 844, dark = false, motion = 'n
     if (!sessionStorage.getItem('test.init')) { sessionStorage.setItem('test.init', '1'); localStorage.setItem(`${store}.muted`, 'true'); }
     navigator.share = async () => {}; navigator.canShare = () => true;
     const probe = () => { // the first frame in which the hub exists: is the intro layer already over it?
-      // kit/intro.js decides in <head>: the class intro on <html> hides the hub until the layer is drawn.
+      // kit/intro.js decides in <head>: the class kit-intro on <html> (and kit.css) hides the hub until the layer is drawn.
       const wrap = document.querySelector('.wrap');
-      if (wrap) window.__firstFrame = { intro: !!document.getElementById('intro') || (document.documentElement.classList.contains('intro') && getComputedStyle(wrap).visibility === 'hidden') };
+      if (wrap) window.__firstFrame = { intro: !!document.getElementById('intro') || (document.documentElement.classList.contains('kit-intro') && getComputedStyle(wrap).visibility === 'hidden') };
       else requestAnimationFrame(probe);
     };
     requestAnimationFrame(probe);
@@ -97,7 +97,8 @@ async function answerRight(page) { // the right option is always data-oi="0" (th
   await page.locator('.ans[data-oi="0"]').click();
   await page.locator('#reveal').waitFor({ state: 'visible', timeout: 4000 });
 }
-const HUB = ['.top', '.brand', '.lang-switch', '#news-btn', '.hero', '#mascot', '.bubble', '.section-title', '#grid .card', 'footer .row', 'footer .version', 'footer .rv', '#backup-link'];
+const HUB = ['.top', '.brand', '.lang-switch', '#news-btn', '.hero', '#mascot', '.bubble', '.section-title', '#grid .card', 'footer .kit-ver', 'footer .kit-ver-name', 'footer .kit-lab', 'footer .kit-link'];
+const DATA = 'footer .kit-link-btn'; // Your data, in the kit footer's line
 const BAR = ['.lang-switch', '#sound-btn'];
 
 // ---------- every screen at both phone sizes, light and dark ----------
@@ -109,7 +110,7 @@ for (const [width, height] of [[320, 568], [390, 844]]) for (const dark of [fals
     await page.locator('.kit-news-sheet .kit-news li').first().waitFor();
     await fits(page, ['.kit-news-sheet', '.kit-news li', '.kit-news p', '.kit-sheet-x', '.kit-clog-link a'], 'What\'s new');
     await page.locator('.kit-sheet-x').click();
-    await page.locator('#backup-link').click();
+    await page.locator(DATA).click();
     await page.locator('.kit-backup .kit-bk-export').waitFor();
     await fits(page, ['.kit-backup', '.kit-bk-hint', '.kit-bk-export', '.kit-bk-import', '.kit-sheet-x'], 'Your data');
     await page.goto(QUIZ);
@@ -234,23 +235,30 @@ await test('languages: ES from the phone, EN and CA by tap, remembered, the game
 // ---------- the hub ----------
 await test('hub: footer, What\'s new and its dot, a tap on Duro', {}, async (page) => {
   await hub(page);
-  assert.equal((await page.locator('footer .version').innerText()).trim(), `v${VERSION}`, 'the footer shows the version');
-  const rv = page.locator('footer a.rv');
+  assert.equal((await page.locator('footer .kit-ver-name').innerText()).trim(), `Economics Game v${VERSION}`, 'the footer shows the version');
+  const rv = page.locator('footer a.kit-lab');
   assert.equal(await rv.getAttribute('href'), 'https://rvlabs.app/');
   assert.equal((await rv.innerText()).trim(), 'RV Labs');
-  assert.match(await page.locator('#changelog-link').getAttribute('href'), /\/CHANGELOG\.md$/);
+  assert.match(await page.locator('footer a.kit-link').first().getAttribute('href'), /\/CHANGELOG\.md$/);
+  assert.equal(await page.locator('footer a.kit-link[href="music/"]').count(), 1, 'the music room');
+  assert.match(await page.locator(DATA).innerText(), /Tus datos/, 'Your data');
+  await page.locator('.lang-switch [data-lang=en]').click();
+  assert.match(await page.locator('footer .kit-ver').innerText(), /What’s new.*Changelog.*Music room.*Your data.*RV Labs/s, 'the footer follows the language');
+  await page.locator('.lang-switch [data-lang=es]').click();
   assert.equal(await page.locator('#news-btn .dot').count(), 0, 'a first visit: nothing is new to a new player, no dot');
   // A returning player (who ran an earlier version) but never opened What's new: the newest entry is news.
   await page.evaluate((s) => { localStorage.removeItem(`${s}.newsSeen`); localStorage.setItem(`${s}.lastVersion`, '"0.4.4"'); }, STORE);
   await page.reload();
   await page.locator('#grid .card').waitFor();
   assert.equal(await page.locator('#news-btn .dot').count(), 1, 'unseen news: a dot on the button');
-  await page.locator('#news-link').click();
+  assert.equal(await page.locator('footer .kit-news-link .kit-dot').count(), 1, 'and on the footer\'s link');
+  await page.locator('footer .kit-news-link').click();
   assert.ok(await page.locator('dialog.kit-news-sheet').evaluate((d) => d.open), 'What\'s new opens');
   assert.equal(await page.locator('.kit-news li').count(), (await page.evaluate(() => window.ECO_NEWS.length)), 'every entry');
   assert.match(await page.locator('.kit-clog-link a').getAttribute('href'), /github\.com\/grojasv\/economics-game\/blob\/main\/CHANGELOG\.md$/, 'the technical changelog, on GitHub');
   await page.locator('.kit-sheet-x').click();
   assert.equal(await page.locator('#news-btn .dot').count(), 0, 'seen news: no dot');
+  assert.equal(await page.locator('footer .kit-dot').count(), 0, 'seen news: no dot in the footer');
   await page.reload();
   await page.locator('#grid .card').waitFor();
   assert.equal(await page.locator('#news-btn .dot').count(), 0, 'still no dot after a reload');
@@ -345,7 +353,7 @@ await test('Your data: export to a file, wipe, import it back: everything return
   await page.locator('#grid .card').waitFor();
   await page.evaluate(() => { navigator.canShare = () => false; }); // a computer: the file downloads
   const before = await page.evaluate((s) => Object.fromEntries(Object.keys(localStorage).filter((k) => k.startsWith(`${s}.`) && !k.endsWith('.backupAt')).map((k) => [k, localStorage.getItem(k)])), STORE);
-  await page.locator('#backup-link').click();
+  await page.locator(DATA).click();
   assert.match(await page.locator('.kit-backup').innerText(), /Encara no has desat cap còpia/, 'in Catalan, no copy yet');
   const dl = page.waitForEvent('download');
   await page.locator('.kit-bk-export').click();
@@ -361,7 +369,7 @@ await test('Your data: export to a file, wipe, import it back: everything return
   await page.evaluate(() => localStorage.clear());
   await page.reload();
   await page.locator('#grid .card').waitFor();
-  await page.locator('#backup-link').click();
+  await page.locator(DATA).click();
   await page.locator('.kit-bk-import input').setInputFiles({ name: 'other.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...saved, app: 'padel-score' })) });
   await page.locator('.kit-bk-msg:not([hidden])').waitFor();
   assert.match(await page.locator('.kit-bk-msg').innerText(), /padel-score/, 'another app\'s copy is refused, saying whose it is');
@@ -392,7 +400,7 @@ await test('secrets: five taps on Duro, the party; never during a run; a tap sti
   assert.equal(await page.locator('.kit-party').evaluate((e) => getComputedStyle(e).pointerEvents), 'none', 'the party takes no taps');
   await page.locator('.kit-party').waitFor({ state: 'detached', timeout: 8000 });
   // A long press on the version, for phones.
-  const box = await page.locator('#version').boundingBox();
+  const box = await page.locator('footer .kit-ver-name').boundingBox();
   await page.mouse.move(box.x + 5, box.y + 5); await page.mouse.down(); await page.waitForTimeout(800); await page.mouse.up();
   await page.locator('.kit-party').waitFor({ timeout: 2000 });
   await page.locator('.kit-party').waitFor({ state: 'detached', timeout: 8000 });

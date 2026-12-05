@@ -40,11 +40,12 @@ package.json         dev tooling only (playwright-core); the app itself has no d
 | `i18n.js` | every page | the language (`eco.lang`), the ES/CA/EN switch |
 | `update.js` | every page | registers `sw.js`, checks on return, reloads once, never while a game is busy |
 | `season.js` | every page | Duro's costume of the day (`app.json` `costume`, `svg.duro`) |
-| `secrets.js` | every page | five taps on Duro, the Konami code, a long press on the hub's version |
+| `secrets.js` | every page | five taps on Duro, the Konami code, a long press on the version in the hub's footer |
 | `intro.js` | hub `<head>` | decides the intro before the first paint; `Kit.intro.play` draws Duro's toss |
 | `install.js`, `news.js`, `backup.js` | hub | the install box, What's new (`news.js` at the root is its data), *Your data* |
+| `footer.js` | hub | the footer line: version · What's new · Changelog · Music room · Your data (`links`) · RV Labs; it redraws on a language change |
 
-The footer (`kit/footer.js`) is not used: the hub keeps its own footer, with the changelog and music room links the kit's line has no place for.
+`kit/speech.js` is not loaded: Duro does not speak aloud.
 
 To update the kit: in the skeleton, `node scripts/sync.mjs ../economics-game`, then bump the version, run `npm test` and look at the app. Never edit `kit/` here. `app.json`: edit it, then `node kit/tools/app-json.mjs --write`. Costumes: `node kit/tools/costumes.mjs --out costumes.png` draws Duro in every season, light and dark (look at it; do not commit it).
 

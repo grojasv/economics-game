@@ -1,7 +1,7 @@
 // Shared runtime for every page: language, mascot, animations, toast, update check, costumes and secrets,
 // on the RV Labs kit (kit/core.js, update.js, i18n.js, season.js and secrets.js load before this file). Exposed as window.Eco.
 (() => {
-  const VERSION = '0.5.0'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
+  const VERSION = '0.5.1'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
   const REPO = 'https://github.com/grojasv/economics-game';
   const LANGS = ['es', 'ca', 'en'];
   const LANG_LABEL = { es: 'ES', ca: 'CA', en: 'EN' };
@@ -144,7 +144,7 @@
   // True once after the running version changed (never on a first visit).
   const consumeJustUpdated = () => Kit.update.justUpdated({ version: VERSION, store });
 
-  // ---------- secrets: five quick taps on Duro, the party (Konami code, or a long press on the hub's version) ----------
+  // ---------- secrets: five quick taps on Duro, the party (Konami code, or a long press on the version in the hub's footer) ----------
   // Never while a game is on (Kit.update.isBusy). Duro does not speak: his lines show in the toast.
   const SECRET = [
     { es: '¡Eh, que no soy una máquina tragaperras!', ca: 'Ei, que no sóc una escurabutxaques!', en: 'Hey, I am not a slot machine!' },
@@ -171,7 +171,7 @@
   document.addEventListener('DOMContentLoaded', () => {
     applyI18n(); initHosts(); settle();
     Kit.season.start(); // seasonal costumes on every Duro (app.json costume), now and whenever one is drawn later
-    Kit.secrets.start({ mascot: 'svg.duro', trigger: '#version', line: secretLine });
+    Kit.secrets.start({ mascot: 'svg.duro', line: secretLine }); // the long press: the kit footer's version (.kit-ver-name)
   });
 
   window.Eco = {

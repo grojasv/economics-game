@@ -6,7 +6,7 @@ a.icon-btn { text-decoration: none; }
 
 /* ---------- start ---------- */
 .start-hero { text-align: center; padding: 8px 0 4px; }
-.start-duro { width: 150px; margin: 0 auto; }
+.start-duro { width: 150px; margin: 0 auto; padding-top: var(--kit-hat-room-px, 0px); } /* room for a seasonal hat */
 .start-hero h1 { font-size: clamp(2rem, 9vw, 3rem); line-height: 1; margin: 6px 0 8px; }
 .start-lead { margin: 0 auto; max-width: 30ch; color: var(--ink-soft); line-height: 1.45; }
 .start-actions { display: grid; gap: 10px; margin: 18px 0 12px; }
@@ -86,7 +86,7 @@ a.icon-btn { text-decoration: none; }
 .cash:disabled { opacity: .35; }
 
 /* ---------- reveal sheet ---------- */
-.reveal { position: fixed; inset: 0; z-index: 40; display: flex; overflow-y: auto; background: rgba(25, 18, 8, .35); padding: 16px; }
+.reveal { position: fixed; inset: 0; z-index: 40; display: flex; overflow-y: auto; background: rgba(25, 18, 8, .35); padding: 16px calc(16px + env(safe-area-inset-right, 0px)) 16px calc(16px + env(safe-area-inset-left, 0px)); }
 .reveal[hidden] { display: none; }
 .reveal-box {
   margin: auto auto 0; width: min(100%, 560px); background: var(--card); border: 1.5px solid var(--ink); border-radius: 18px;
@@ -101,7 +101,7 @@ a.icon-btn { text-decoration: none; }
 
 /* ---------- end ---------- */
 .end-hero { text-align: center; padding: 24px 0 8px; }
-.end-duro { width: 140px; margin: 0 auto; }
+.end-duro { width: 140px; margin: 0 auto; padding-top: var(--kit-hat-room-px, 0px); }
 .end-kicker { margin: 8px 0 0; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: .8rem; color: var(--ink-soft); }
 .end-prize { font-family: var(--serif); font-size: clamp(2.2rem, 11vw, 3.4rem); font-weight: 800; margin: 2px 0; font-variant-numeric: tabular-nums; }
 .end-sub { margin: 0 auto; max-width: 34ch; color: var(--ink-soft); line-height: 1.4; }
@@ -131,4 +131,23 @@ a.icon-btn { text-decoration: none; }
   .answers { gap: 6px; margin: 8px 0; }
   .start-duro { width: 110px; }
   .timer { margin-bottom: 8px; }
+}
+
+/* Sideways on a phone: two columns, so the question and every answer fit on one screen. On the left the ladder, the
+   timer, the question and the lifelines with Cash out; on the right the four answers. */
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
+  #s-play {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-content: start;
+    grid-template-areas: "bar bar" "ladder answers" "timer answers" "q answers" "tools answers" ". answers";
+    grid-template-rows: auto auto auto auto auto 1fr;
+  }
+  #s-play .bar { grid-area: bar; padding-top: calc(6px + env(safe-area-inset-top, 0px)); padding-bottom: 6px; }
+  #s-play .ladder { grid-area: ladder; }
+  #s-play .timer { grid-area: timer; margin-bottom: 8px; }
+  #s-play .qcard { grid-area: q; }
+  #s-play .answers { grid-area: answers; margin: 0; align-content: start; }
+  #s-play .tools { grid-area: tools; margin-top: 10px; padding-top: 0; }
+  .start-duro { width: 96px; }
+  .end-hero { padding-top: 10px; }
+  .end-duro { width: 96px; }
 }

@@ -3,7 +3,7 @@
 // Images and fonts come from the cache straight away and refresh in the background.
 // Every release: CACHE here is economics-game-<VERSION in shared/app.js>. Add new files to PRECACHE (the kit files the
 // pages load and app.json, which the kit reads, are in it too).
-const CACHE = 'economics-game-0.5.0';
+const CACHE = 'economics-game-0.5.1';
 const NET_TIMEOUT = 3000;
 const PRECACHE = [
   './',
@@ -18,6 +18,7 @@ const PRECACHE = [
   './kit/install.js',
   './kit/i18n.js',
   './kit/news.js',
+  './kit/footer.js',
   './kit/backup.js',
   './kit/season.js',
   './kit/secrets.js',

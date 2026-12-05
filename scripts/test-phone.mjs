@@ -99,7 +99,7 @@ async function fits(page, selectors, where) {
   assert.deepEqual(bad, [], where);
 }
 const below = (page, sels) => page.evaluate((s) => s.flatMap((x) => [...document.querySelectorAll(x)]).filter((e) => e.getBoundingClientRect().bottom > innerHeight + 1).length, sels);
-const HUB = ['.top', '.lang-switch', '#news-btn', '#mascot', '.bubble', '#grid .card', 'footer .row', '#version', '#backup-link'];
+const HUB = ['.top', '.lang-switch', '#news-btn', '#mascot', '.bubble', '#grid .card', 'footer .kit-ver', 'footer .kit-ver-name', 'footer .kit-link-btn'];
 
 if (live) {
   // ---------- the published app ----------
@@ -143,7 +143,7 @@ if (live) {
       await page.locator('.kit-news-sheet .kit-news li').first().waitFor();
       await fits(page, ['.kit-news-sheet', '.kit-news p', '.kit-sheet-x'], 'What\'s new');
       await page.locator('.kit-sheet-x').tap();
-      await page.locator('#backup-link').tap();
+      await page.locator('footer .kit-link-btn').tap();
       await page.locator('.kit-bk-export').tap();
       await page.waitForFunction(() => window.__shared.length === 1);
       const shared = JSON.parse(await page.evaluate(() => window.__shared[0]));
@@ -222,15 +222,16 @@ if (live) {
       await page.locator('#grid .card').first().waitFor();
       await fits(page, HUB, 'hub');
       const wrap = await page.evaluate(() => document.querySelector('.wrap').getBoundingClientRect().left);
-      if (insets.left && wrap < insets.left) finding(`${phone.name} landscape: the hub's side margin (${Math.round(wrap)}px) is inside the notch inset (${insets.left}px): text can sit under the notch`);
+      assert.ok(wrap >= insets.left + 16, `the hub's side margin (${Math.round(wrap)}px) clears the notch inset (${insets.left}px)`);
       await page.goto(QUIZ);
       await page.locator('#play-btn').waitFor();
       await fits(page, ['.bar', '.start-hero', '#play-btn'], 'quiz start');
       await page.locator('#play-btn').tap();
       await page.locator('.ans').first().waitFor();
       await fits(page, ['.stake', '.qcard', '.ans', '#cash-btn'], 'question');
-      const off = await below(page, ['.ans', '#cash-btn']);
-      if (off) finding(`${phone.name} landscape: ${off} of the answers and Cash out are below the fold (the page scrolls)`);
+      assert.equal(await below(page, ['.qtext', '.ans', '#cash-btn']), 0, 'the question, every answer and Cash out are on one screen');
+      const q = await page.evaluate(() => document.querySelector('#s-play .qcard').getBoundingClientRect().left);
+      assert.ok(q >= insets.left + 16, `the question clears the notch (${Math.round(q)}px for ${insets.left}px)`);
     });
   }
 
@@ -239,7 +240,7 @@ if (live) {
       await page.goto(U);
       await page.locator('#grid .card').first().waitFor();
       await fits(page, HUB, 'hub');
-      await page.locator('#backup-link').tap();
+      await page.locator('footer .kit-link-btn').tap();
       await fits(page, ['.kit-backup', '.kit-bk-export', '.kit-bk-import'], 'Your data');
       await page.locator('.kit-sheet-x').tap();
       await page.goto(QUIZ);

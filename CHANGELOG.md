@@ -4,6 +4,21 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.5.1] — 2026-12-05
+### Changed
+- **Kit 1.2.0** (from 1.0.0), synced from the skeleton. `kit/speech.js` (1.1.0) comes with it but no page loads it: Duro does not speak aloud.
+- **The footer is the kit's** (`Kit.footer`, `kit/footer.js`, now precached): version · What's new · Changelog · 🎵 Music room · 💾 Your data · RV Labs, on one line. It stayed the app's own because the kit's line had no place for the extra links; 1.2 has `links` and redraws itself on a language change. The long press for the party is now on the kit's version (`.kit-ver-name`), the secrets' default. What's new also has its red dot in the footer while unseen.
+- The intro's hide rule (`.intro body > :not(.eco-intro)`) is gone: kit 1.2 puts `kit-intro` on `<html>` and kit.css hides the hub by itself.
+- What's new: the rules that undid the hub's `.card` look on the entries are gone (entries are `li.kit-news-item` now); `.news li` keeps the plain ledger list.
+- The mascot holders (hub, quiz start and end, music room) leave room above Duro for a seasonal hat (`--kit-hat-room-px`).
+- Service worker cache `economics-game-0.5.1`.
+### Fixed
+- **Sideways on a phone with a notch**, the side margin (42 px) sat inside the notch's inset (47 px), so text could go under the notch. The page now keeps out of `env(safe-area-inset-left/right)` and the 16 px margin comes on top; the toast and the explanation sheet too. Known issue of 0.5.0.
+- **Sideways on a phone**, some answers of a question were below the fold. The question screen is now two columns there (the ladder, the timer, the question, the lifelines and Cash out on the left, the four answers on the right), so the question and every answer are on one screen.
+### Tested
+- `scripts/test-phone.mjs`: in landscape the hub and the question clear the notch inset by 16 px, and the question, every answer and Cash out are on screen (both were printed as findings before; now they fail).
+- `scripts/test-browser.mjs`: the kit footer (version, changelog, music room, Your data, RV Labs, the dot, the redraw in English); the intro's first-frame check reads `kit-intro`.
+
 ## [0.5.0] — 2026-12-05
 ### Added
 - **The RV Labs kit** (`kit/`, kit 1.0.0): the parts every RV Labs app shares, vendored from the skeleton with `scripts/sync.mjs` there and never edited here. `node kit/tools/check.mjs` (in `npm test` and CI) proves the copy matches its manifest. Every page that loads `shared/app.js` (the hub, the quiz, the music room) loads the kit before it.

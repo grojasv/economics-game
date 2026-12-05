@@ -3,6 +3,14 @@
 // The technical list is CHANGELOG.md.
 window.ECO_NEWS = [
   {
+    id: 7, version: '0.5.1', date: '2026-12-05', emoji: '📱',
+    text: {
+      es: 'Con el móvil en horizontal, la pregunta y sus cuatro respuestas caben en una sola pantalla, y nada queda bajo la muesca.',
+      ca: 'Amb el mòbil en horitzontal, la pregunta i les seves quatre respostes caben en una sola pantalla, i res no queda sota la pestanya.',
+      en: 'With your phone sideways, the question and all four answers fit on one screen, and nothing hides under the notch.',
+    },
+  },
+  {
     id: 6, version: '0.5.0', date: '2026-12-05', emoji: '🎅',
     text: {
       es: 'Duro se viste según la época: en diciembre lleva gorro de Papá Noel. Nuevo «Tus datos» abajo del todo: guarda tu ranking y tus ajustes en un archivo y recupéralos en otro teléfono. Y Duro guarda algún secreto… prueba a hacerle caso.',

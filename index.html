@@ -38,7 +38,7 @@
     .top-actions { display: flex; align-items: center; gap: 8px; }
 
     .hero { display: grid; grid-template-columns: minmax(110px, 200px) 1fr; align-items: center; gap: 18px; padding: 18px 0 8px; }
-    .hero .mascot { width: 100%; max-width: 200px; }
+    .hero .mascot { width: 100%; max-width: 200px; padding-top: var(--kit-hat-room-px, 0px); } /* room for a seasonal hat (kit/season.js) */
     .bubble {
       position: relative; background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px;
       padding: 14px 16px; box-shadow: 3px 3px 0 var(--ink); font-size: .98rem; line-height: 1.45;
@@ -83,17 +83,18 @@
     .install.show { display: flex; }
     .install p { margin: 0; flex: 1; font-size: .9rem; line-height: 1.35; }
 
-    footer { margin-top: 40px; padding: 16px 0 calc(22px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--ink); font-size: .82rem; color: var(--ink-soft); }
-    footer .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; }
-    footer button { background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; color: inherit; }
-    footer .version { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-    footer .rv { font-size: .72rem; letter-spacing: .04em; text-decoration: none; opacity: .7; }
-    footer .rv:hover { opacity: 1; text-decoration: underline; }
+    /* The footer is the kit's (Kit.footer): one line, version · What's new · Changelog · Music room · Your data · RV Labs. */
+    footer { margin-top: 40px; padding: 16px 0 calc(22px + env(safe-area-inset-bottom)); border-top: 1.5px solid var(--ink); font-size: .82rem; color: var(--ink-soft); text-align: center; }
+    footer .kit-ver { margin: 0; line-height: 2.2; text-wrap: balance; }
+    footer .kit-ver a, footer .kit-ver button { text-underline-offset: 3px; white-space: nowrap; }
+    footer .kit-ver-name { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--ink); }
+    footer .kit-dot { position: static; display: inline-block; width: 8px; height: 8px; margin-left: 4px; border: 0; vertical-align: middle; } /* the hub's .dot, inline */
+    footer .kit-lab { font-size: .72rem; letter-spacing: .04em; text-decoration: none; opacity: .7; }
+    footer .kit-lab:hover { opacity: 1; text-decoration: underline; }
 
     /* Intro: once per app open, hub only (~2 s). Duro is tossed in and lands, the name is stamped, the hub comes in.
        A tap skips it. Not shown with prefers-reduced-motion. ?intro in the URL forces it. kit/intro.js decides it in <head>
-       (the class intro on <html> hides the hub from the first paint) and Kit.intro.play draws the layer below. */
-    .intro body > :not(.eco-intro) { visibility: hidden; }
+       (the class kit-intro on <html>, and kit.css, hide the hub from the first paint) and Kit.intro.play draws the layer below. */
     .eco-intro {
       position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 24px;
       background-color: var(--paper);
@@ -127,11 +128,10 @@
     .hub-in .wrap { animation: rise .5s cubic-bezier(.2, .8, .2, 1) backwards; }
 
     .news { list-style: none; margin: 0; padding: 0; }
-    .news li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 14px 0; border-bottom: 1px dashed var(--rule); }
+    /* What's new is the kit's sheet (Kit.news, li.kit-news-item): here a plain ledger list, not the kit's cards. */
+    .news { display: block; }
+    .news li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 14px 0; background: none; border: 0; border-bottom: 1px dashed var(--rule); border-radius: 0; }
     .news li:last-child { border-bottom: 0; }
-    /* What's new is the kit's sheet (Kit.news): its entries are li.card, drawn here as the plain list they always were. */
-    .news li.card { min-height: 0; padding: 14px 0; background: none; border: 0; border-bottom: 1px dashed var(--rule); border-radius: 0; box-shadow: none; overflow: visible; cursor: auto; transform: none; transition: none; }
-    .news li.card:last-child { border-bottom: 0; }
     .news .news-emoji { font-size: 1.5rem; line-height: 1; }
     .news small { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); }
     .news p { margin: 4px 0 0; line-height: 1.45; }
@@ -175,16 +175,7 @@
     <h2 class="section-title rise" style="--i:2" data-i18n="games"></h2>
     <div class="grid" id="grid"></div>
 
-    <footer>
-      <div class="row">
-        <span class="version" id="version"></span>
-        <a class="rv" href="https://rvlabs.app/" target="_blank" rel="noopener">RV Labs</a>
-        <button type="button" id="news-link" data-i18n="whatsNew"></button>
-        <a id="changelog-link" target="_blank" rel="noopener" data-i18n="changelog"></a>
-        <a href="music/" data-i18n="music"></a>
-        <button type="button" id="backup-link"></button>
-      </div>
-    </footer>
+    <footer id="foot"></footer>
   </div>
 
   <script src="games.js"></script>
@@ -194,6 +185,7 @@
   <script src="kit/install.js"></script>
   <script src="kit/i18n.js"></script>
   <script src="kit/news.js"></script>
+  <script src="kit/footer.js"></script>
   <script src="kit/backup.js"></script>
   <script src="kit/season.js"></script>
   <script src="kit/secrets.js"></script>
@@ -212,8 +204,6 @@
       },
       games: { es: 'Juegos', ca: 'Jocs', en: 'Games' },
       whatsNew: { es: 'Novedades', ca: 'Novetats', en: "What's new" },
-      changelog: { es: 'Registro de cambios', ca: 'Registre de canvis', en: 'Changelog' },
-      music: { es: '🎵 Sala de música', ca: '🎵 Sala de música', en: '🎵 Music room' },
       install: { es: 'Instalar', ca: 'Instal·lar', en: 'Install' },
       installText: { es: 'Instálalo como app: abre más rápido y funciona sin conexión.', ca: "Instal·la-ho com a app: s'obre més ràpid i funciona sense connexió.", en: 'Install it as an app: opens faster and works offline.' },
       installIOS: { es: 'En iPhone: Compartir → «Añadir a pantalla de inicio».', ca: "A l'iPhone: Compartir → «Afegir a la pantalla d'inici».", en: 'On iPhone: Share → “Add to Home Screen”.' },
@@ -257,10 +247,7 @@
       E.toast('🪙 ' + E.t('soonTap'));
     });
 
-    // Footer: version + changelog
-    document.getElementById('version').textContent = 'v' + E.VERSION;
     const changelogURL = E.REPO + '/blob/main/CHANGELOG.md';
-    document.getElementById('changelog-link').href = changelogURL;
 
     // What's new (Kit.news): the dot while the newest entry is unseen; the sheet, with the technical changelog on GitHub.
     // A first visit counts everything as seen; a returning player (who has run the app before) gets the newest entry as news.
@@ -274,9 +261,9 @@
     function openNews() {
       news.sheet({ changelog: changelogURL });
       renderDot();
+      footer.render(); // the footer's dot too
     }
     newsBtn.addEventListener('click', openNews);
-    document.getElementById('news-link').addEventListener('click', openNews);
     renderDot();
 
     // Your data (Kit.backup): export to a file and import it back, from the footer. Every key under eco. but lastVersion.
@@ -287,10 +274,18 @@
         return [scores.length ? E.t('bkScores').replace('{n}', scores.length) : E.t('bkNoScores')];
       },
     });
-    const backupLink = document.getElementById('backup-link');
-    const renderBackupLink = () => { backupLink.textContent = `💾 ${Kit.t('bkTitle')}`; };
-    backupLink.addEventListener('click', () => Kit.backup.open());
-    renderBackupLink();
+
+    // Footer (Kit.footer): it redraws itself when the language changes. The install box above is the hub's own, and
+    // there is no More sheet: Your data is a link on the line.
+    const footer = Kit.footer.mount(document.getElementById('foot'), {
+      install: false, more: false,
+      news: { unseen: () => news.unseen(), open: openNews },
+      links: [
+        { label: { es: 'Registro de cambios', ca: 'Registre de canvis', en: 'Changelog' }, href: changelogURL },
+        { label: { es: '🎵 Sala de música', ca: '🎵 Sala de música', en: '🎵 Music room' }, href: 'music/' },
+        { label: () => `💾 ${Kit.t('bkTitle')}`, onClick: () => Kit.backup.open() },
+      ],
+    });
 
     // Install
     const install = document.getElementById('install');
@@ -308,7 +303,7 @@
     installBtn.addEventListener('click', () => Kit.install.prompt());
     renderInstall();
 
-    E.onLang(() => { renderGrid(); renderInstall(); renderBackupLink(); });
+    E.onLang(() => { renderGrid(); renderInstall(); });
 
     // Just updated? Say so once.
     if (E.consumeJustUpdated()) {
