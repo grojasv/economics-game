@@ -10,7 +10,9 @@
   "colors": {
     "light": "#f5ecd9",
     "dark": "#1c1711",
-    "theme": "#f5ecd9"
+    "theme": "#f5ecd9",
+    "icon": "#705139",
+    "ink": "#3a2a12"
   },
   "url": "https://grojasv.github.io/economics-game/",
   "repo": "https://github.com/grojasv/economics-game",

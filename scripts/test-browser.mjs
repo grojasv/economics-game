@@ -170,21 +170,29 @@ for (const run of RUNS) {
 
 // ---------- Duro: arms and legs show on the paper, light and dark ----------
 // In light they stay as drawn (#3a2a12); in dark they take the light ink, or they vanish on the night paper.
+// The coin has its ink ring, and wears the kit's thin warm rim (--kit-rim) on dark only: nothing on light.
 const luminance = (rgb) => { const [r, g, b] = rgb.match(/\d+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 async function limbs(page, host, where, dark) {
-  const { strokes, paper } = await page.evaluate((h) => ({
+  const { strokes, paper, ring, rim, shadow } = await page.evaluate((h) => ({
+    ring: [...document.querySelectorAll(`${h} .duro-body > circle`)].map((e) => `${e.getAttribute('stroke')} ${e.getAttribute('stroke-width')} ${e.getAttribute('r')}`)[0],
+    rim: getComputedStyle(document.querySelector(`${h} svg.duro`).parentElement).filter,
+    shadow: getComputedStyle(document.querySelector(`${h} .duro-shadow`)).display,
     strokes: [...document.querySelectorAll(`${h} .duro-arm, ${h} .duro-leg`)].map((e) => getComputedStyle(e).stroke),
     paper: getComputedStyle(document.body).backgroundColor,
   }), host);
   assert.equal(strokes.length, 4, `${where}: two arms and two legs`);
+  assert.equal(ring, '#3a2a12 3.5 78.25', `${where}: the coin has its ink ring, and still ends at radius 80`);
+  if (dark) assert.ok(rim.includes('rgba(245, 231, 204, 0.78)') && rim.split('drop-shadow').length === 5, `${where}: on dark Duro wears the kit's rim (${rim})`);
+  else assert.equal(rim, 'none', `${where}: no rim on light`);
+  assert.equal(shadow, dark ? 'none' : 'inline', `${where}: the floor shadow is drawn on light only (under the rim it would show as a pale plate)`);
   for (const s of strokes) {
     if (dark) assert.ok(contrast(s, paper) >= 4.5, `${where}: Duro's limbs (${s}) stand out on the paper (${paper}), contrast ${contrast(s, paper).toFixed(1)}`);
     else assert.equal(s, 'rgb(58, 42, 18)', `${where}: in light Duro is drawn as always`);
   }
 }
 for (const dark of [false, true]) {
-  await test('Duro: arms and legs visible on the hub, the intro, the quiz and the music room', { dark }, async (page) => {
+  await test('Duro: arms and legs visible, the ink ring, the rim on dark only: on the hub, the intro, the quiz and the music room', { dark }, async (page) => {
     await page.goto(`${URL_}?intro`);
     await page.locator('#intro .intro-duro svg').waitFor();
     await limbs(page, '#intro', 'intro', dark);

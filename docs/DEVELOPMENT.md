@@ -16,14 +16,14 @@ shared/audio.js      music, sound effects and Duro's voice, one mute (window.Eco
 shared/styles.css    tokens (paper & ink, dark mode), buttons, mascot animations, sheet, toast
 sw.js                service worker (offline cache economics-game-<version>)
 manifest.webmanifest PWA manifest
-icons/               app icons (rendered from the mascot SVG), icon.svg favicon, og.png link preview
+icons/               app icons and the icon.svg favicon (npm run icons draws them from Duro), og.png link preview
 games/<id>/          one folder per game
 games/quiz/          ¿Te lo llevas? — 15-step quiz ladder (questions-[a-e].js: 150 questions; lines.js: what Duro says)
 speech/              Duro's recorded Spanish voice: config.json, phrases.mjs, manifest.json, es/*.m4a (npm run speech)
 music/               music room (tension track preview)
 docs/curriculum.md   official sources for game content (3 Bachillerato economics subjects)
 docs/quiz-spec.md    the quiz's spec
-docs/mascot.svg      Duro, standalone (for the README)
+docs/mascot.svg      Duro, standalone, in the frame all the RV Labs apps share (for the README and rvlabs.app)
 docs/phones.png      README screenshots (node scripts/shots.mjs)
 scripts/             dev tooling (Node + Chrome): validate.mjs, test.mjs, test-speech.mjs, test-browser.mjs, test-phone.mjs, make-icons.mjs, shots.mjs, serve.mjs
 docs/PHONE-CHECK.md  what only a real phone can confirm
@@ -107,4 +107,4 @@ The hub footer's 💾 *Your data* opens the kit's backup: every key under `eco.`
 
 ## Mascot files
 
-`npm run icons` (`scripts/make-icons.mjs`) takes Duro from `Eco.mascotSVG('happy')` in `shared/app.js`, running in Chrome, and writes `docs/mascot.svg` and the PNG icons (`favicon-32`, `apple-touch-icon`, `icon-192/512`, `maskable-192/512`). In both, the "1 · DURO" lettering is outlined (Fraunces Bold as paths, kept in the script), so it looks the same on GitHub, where web fonts do not load. If the lettering changes in `shared/app.js`, the script stops and asks for it to be outlined again. `icons/icon.svg` (the favicon: Duro's face only, with thicker lines so it reads at 16 px) is still drawn by hand: if Duro changes, update it too. Look at the images after.
+`npm run icons` (`scripts/make-icons.mjs`) takes Duro from `Eco.mascotSVG('happy')` in `shared/app.js`, running in Chrome, and hands him to the kit's `makeIcons()` (`kit/tools/icons.mjs`, the recipe every RV Labs app shares), which writes `docs/mascot.svg` (the whole of Duro in the shared 238 × 220 frame), `icons/icon.svg`, the PNG icons (`favicon-32`, `apple-touch-icon`, `icon-192/512`, `maskable-192/512`) and the manifest's icon list. The icons show Duro's real drawing without his arms, legs and shadow, so the coin with his face fills the tile, on one flat brown (`app.json` `colors.icon`) with a thicker outline in his ink (`colors.ink`). In all of them, the "1 · DURO" lettering is outlined (Fraunces Bold as paths, kept in the script), so it looks the same on GitHub, where web fonts do not load. If the lettering changes in `shared/app.js`, the script stops and asks for it to be outlined again. Nothing is drawn by hand any more: if Duro changes, run it again. Look at the images after, at 48 px.

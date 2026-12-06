@@ -7,12 +7,13 @@
 // - games.js and news.js are well formed
 // - one version in shared/app.js, the newest CHANGELOG.md entry and the service worker's cache name economics-game-<version>
 // - every file in the service worker's PRECACHE exists, and every local file a page loads is in PRECACHE
-// - index.html has the tags in the skeleton's docs/CONVENTIONS.md, and icons/og.png is 1200 × 630
+// - index.html has the tags in the skeleton's docs/CONVENTIONS.md, icons/og.png is 1200 × 630, and the icons are the ones kit/tools/icons.mjs makes
 // The recordings themselves are checked by node kit/tools/speech.mjs --check (in npm test).
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
+import { checkIcons } from '../kit/tools/icons.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -203,6 +204,7 @@ for (const i of manifest.icons || []) {
   else if (i.src.endsWith('.png') && png(i.src).join('x') !== i.sizes) err(`manifest: ${i.src} is ${png(i.src).join('x')}, not ${i.sizes}`);
 }
 if (!(manifest.icons || []).some((i) => i.purpose === 'maskable')) err('manifest: no maskable icon');
+for (const m of checkIcons(root)) err(m);
 
 if (errors.length) { console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s)`); process.exit(1); }
 console.log(`validate: ok (version ${VERSION}, ${BANK.length} questions, ${games.length} game(s), ${news.length} news, ${precache.length} precached files)`);

@@ -4,6 +4,16 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.8.0] — 2026-12-06
+### Changed
+- **Kit 1.4.0** (from 1.3.2): the RV Labs family rules for mascots, icons and the name under the icon ([the skeleton's conventions, § 8](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md#8-the-mascot)).
+- The icon is drawn by the kit's shared recipe (`kit/tools/icons.mjs`): Duro's real drawing without his arms, legs and shadow, so the coin with his face fills the tile, bigger, on one flat brown (`app.json` `colors.icon`, `#705139`) instead of the paper colour, where the gold coin had almost no edge, with a thicker outline in his ink (`colors.ink`). The maskable set is fitted inside the safe circle. `icons/icon.svg`, drawn by hand until now, is written by the same recipe, and `scripts/make-icons.mjs` keeps only what is this app's: getting Duro from `shared/app.js` in Chrome and outlining his lettering. `scripts/validate.mjs` checks the icons with the kit's `checkIcons()`.
+- `docs/mascot.svg` is in the frame all the RV Labs apps share (238 × 220, the same height, the feet on one line).
+- Duro's coin has an ink ring (3.5 in `#3a2a12`, inside the same radius of 80; the dashed ring moves in from 76 to 74.5): he was the only mascot whose body had no ink outline, so he read softer than the others. Nothing else in the drawing changes.
+- On the dark theme Duro wears the kit's thin warm rim (`--kit-rim`), new for this app: `--halo` in `shared/styles.css`, on every `[data-host]` and on the intro's Duro; nothing on light. His ink ring stays as drawn on dark (the rim runs just outside it), his arms and legs keep the light ink, and his floor shadow, which never showed on the night paper, is not drawn there: under the rim it turned into a pale plate. The browser test checks the ring, the rim and the shadow on the hub, the intro, the quiz and the music room, light and dark.
+- The name under the icon stays `Economía`; an iPhone is now told it too (`apple-mobile-web-app-title`).
+- Service worker cache `economics-game-0.8.0`.
+
 ## [0.7.4] — 2026-12-06
 ### Fixed
 - **Four pairs of questions tested the same thing**, so a run could ask it twice. One of each is now a new question on another idea of block ECO-D, at the same tier, in ES/CA/EN, with the same id:

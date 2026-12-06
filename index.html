@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#1c1711" media="(prefers-color-scheme: dark)">
   <title>Economics Game · Duro</title>
   <meta name="description" content="Juegos de economía para adultos con Duro, una moneda con opiniones.">
+  <meta name="apple-mobile-web-app-title" content="Economía">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://grojasv.github.io/economics-game/">
   <meta property="og:title" content="Economics Game · Duro">
@@ -104,7 +105,7 @@
     .eco-intro.out { animation: intro-out .3s ease-in forwards; pointer-events: none; }
     .eco-intro.skip { animation: intro-out .15s linear forwards; pointer-events: none; }
     .intro-stage { position: relative; display: grid; justify-items: center; gap: 14px; padding-bottom: 6vh; perspective: 700px; }
-    .intro-duro { width: min(52vw, 30vh, 220px); animation: intro-toss .75s cubic-bezier(.3, .1, .5, 1) backwards; }
+    .intro-duro { width: min(52vw, 30vh, 220px); filter: var(--halo); animation: intro-toss .75s cubic-bezier(.3, .1, .5, 1) backwards; }
     .intro-duro svg { display: block; width: 100%; height: auto; overflow: visible; }
     .intro-ring {
       position: absolute; left: 50%; top: calc(min(52vw, 30vh, 220px) * .94); width: 140px; height: 26px; margin: -13px 0 0 -70px;

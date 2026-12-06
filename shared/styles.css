@@ -14,6 +14,7 @@
   --radius: 14px;
   --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --halo: none; /* the rim round Duro: on the dark theme only (kit.css --kit-rim, loaded before this file) */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -29,6 +30,7 @@
     --red-ink: #e07a63;
     --green-ink: #8cc79a;
     --shadow: 0 1px 0 rgba(255, 240, 210, .05) inset, 0 12px 26px -14px rgba(0, 0, 0, .7);
+    --halo: var(--kit-rim);
     color-scheme: dark;
   }
 }
@@ -91,7 +93,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.01e
 .kit-dot { background: var(--red-ink); } /* the kit footer's unseen-news dot (kit.css draws it), in the app's red */
 
 /* ---------- mascot host ---------- */
-[data-host] { cursor: pointer; display: inline-block; transform-origin: 50% 90%; }
+[data-host] { cursor: pointer; display: inline-block; transform-origin: 50% 90%; filter: var(--halo); }
 [data-host] svg { display: block; width: 100%; height: auto; overflow: visible; }
 [data-host] .duro-body { transform-origin: 100px 190px; transform-box: view-box; animation: breathe 3.6s ease-in-out infinite; }
 [data-host] .duro-arm-r { transform-origin: 172px 104px; transform-box: view-box; animation: wave 5s ease-in-out infinite; }
@@ -105,9 +107,13 @@ body.talking [data-host] .duro-mouth { transform-origin: 100px 132px; transform-
 [data-host].flip { animation: flip .8s ease-in-out; }
 [data-host].wobble { animation: wobble .5s ease-in-out; }
 /* Dark mode: Duro's arms and legs are drawn in dark ink (#3a2a12), which vanishes on the night paper. In the
-   page they take the light ink instead; the SVG itself (icons, docs/mascot.svg, the share card) stays as drawn. */
+   page they take the light ink instead; the SVG itself (icons, docs/mascot.svg, the share card) stays as drawn.
+   The ink ring round the coin stays as drawn: the rim (--halo, on [data-host]) draws its thin warm line just outside it.
+   His floor shadow, black at 14 %, never showed on the night paper; under the rim it would turn into a pale plate
+   (the rim's four shadows show through a see-through shape), so it is not drawn. */
 @media (prefers-color-scheme: dark) {
   .duro .duro-arm, .duro .duro-leg { stroke: var(--ink-soft); }
+  .duro .duro-shadow { display: none; }
 }
 @keyframes breathe { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-3px) scale(1.012, .99); } }
 @keyframes wave { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-18deg); } 90% { transform: rotate(8deg); } 95% { transform: rotate(-12deg); } }

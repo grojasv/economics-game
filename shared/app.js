@@ -1,7 +1,7 @@
 // Shared runtime for every page: language, mascot, animations, toast, update check, costumes and secrets,
 // on the RV Labs kit (kit/core.js, update.js, i18n.js, season.js, secrets.js and sound.js load before this file). Exposed as window.Eco.
 (() => {
-  const VERSION = '0.7.4'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
+  const VERSION = '0.8.0'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
   const REPO = 'https://github.com/grojasv/economics-game';
   const LANGS = ['es', 'ca', 'en'];
   const LANG_LABEL = { es: 'ES', ca: 'CA', en: 'EN' };
@@ -75,8 +75,8 @@
     <path class="duro-leg" d="M120 176 L126 200 h10" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     <path class="duro-arm duro-arm-l" d="M28 104 Q10 112 14 132" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>
     <path class="duro-arm duro-arm-r" d="M172 104 Q190 96 188 76" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="100" cy="100" r="80" fill="url(#${rim})"/>
-    <circle cx="100" cy="100" r="76" fill="none" stroke="#7a4f12" stroke-width="5" stroke-dasharray="2 5" opacity=".55"/>
+    <circle cx="100" cy="100" r="78.25" fill="url(#${rim})" stroke="#3a2a12" stroke-width="3.5"/>
+    <circle cx="100" cy="100" r="74.5" fill="none" stroke="#7a4f12" stroke-width="5" stroke-dasharray="2 5" opacity=".55"/>
     <circle cx="100" cy="100" r="66" fill="url(#${face})" stroke="#a87322" stroke-width="2"/>
     <path d="M58 70 A50 50 0 0 1 120 46" fill="none" stroke="#fff6d6" stroke-width="6" stroke-linecap="round" opacity=".55"/>
     <path d="M70 80 q10 -8 20 -2" fill="none" stroke="#3a2a12" stroke-width="4" stroke-linecap="round"/>

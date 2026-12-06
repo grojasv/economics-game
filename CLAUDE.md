@@ -30,7 +30,8 @@ Economics games for an adult audience (working title). Plain HTML/CSS/JS, no bui
 
 ## Checks and tooling
 - `npm test` must pass before every commit: `scripts/validate.mjs` (version, cache name, languages, question bank, precache list, tags), the kit check and the app.json check, `scripts/test.mjs` (the kit's backup and seasons, no browser), `scripts/test-browser.mjs` and `scripts/test-phone.mjs` (real Chrome through playwright-core, desktop and emulated phones; `npm install` once). CI (`.github/workflows/test.yml`, the skeleton's) runs the same on every push. `scripts/test-speech.mjs` tests Duro's voice; `node kit/tools/speech.mjs --check` that every Spanish line has its clip. A new game or screen gets a browser test at the sizes in `scripts/test-browser.mjs` (`SIZES`: 360×640, 390×844, 412×915, 640×360, 844×390), light and dark, and with text at 130 % and 160 %.
-- The PNG icons and `docs/mascot.svg` come from `npm run icons` (`scripts/make-icons.mjs`, from `Eco.mascotSVG()`); look at them after. `icons/icon.svg` is still drawn by hand.
+- Every icon (`icons/icon.svg` too) and `docs/mascot.svg` come from `npm run icons`: `scripts/make-icons.mjs` takes Duro from `Eco.mascotSVG()` and hands him to the kit's `makeIcons()` (`kit/tools/icons.mjs`), the recipe all the RV Labs apps share: his face on one flat brown (`app.json` `colors.icon`), and the portrait in the shared 238 × 220 frame. Nothing is drawn by hand; look at them after.
+- On the dark theme Duro wears the kit's thin warm rim: `--halo` in `shared/styles.css` (`none` in light, `var(--kit-rim)` in dark), `filter: var(--halo)` on `[data-host]` and the intro's Duro. Every page that shows him loads `kit/kit.css` before `shared/styles.css`.
 - Tooling is Node and Google Chrome only: no uv, no Python tools. `npm start` serves the app on port 8000.
 
 ## Git
