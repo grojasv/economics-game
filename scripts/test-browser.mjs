@@ -20,6 +20,9 @@ try { ({ chromium } = await import('playwright-core')); } catch { console.error(
 const ID = 'economics-game';
 const STORE = 'eco'; // the app's storage prefix
 const VERSION = readFileSync(join(ROOT, 'shared/app.js'), 'utf8').match(/const VERSION = '([^']+)'/)[1];
+const NEWS = JSON.parse(readFileSync(join(ROOT, 'data/news.json'), 'utf8'));
+// The hub fetches What's new (data/news.json): wait until the entries are in (and the dots drawn), say how many.
+const newsIn = (page) => page.evaluate(() => news.ready.then(() => new Promise((r) => setTimeout(r, 0))).then(() => news.items.length));
 let bumped = false; // the update test flips this to serve a newer sw.js
 const server = await serve({ rewrite: (file, body) => (bumped && file === '/sw.js' ? body.toString().replace(/const CACHE = '([^']+)'/, "const CACHE = '$1-next'") : body) });
 const URL_ = server.url, QUIZ = `${URL_}games/quiz/`, MUSIC = `${URL_}music/`;
@@ -277,22 +280,25 @@ await test('hub: footer, What\'s new and its dot, a tap on Duro', {}, async (pag
   await page.locator('.lang-switch [data-lang=en]').click();
   assert.match(await page.locator('footer .kit-ver').innerText(), /What’s new.*Changelog.*Music room.*Your data.*RV Labs/s, 'the footer follows the language');
   await page.locator('.lang-switch [data-lang=es]').click();
+  assert.equal(await newsIn(page), NEWS.length, 'What\'s new comes from data/news.json');
   assert.equal(await page.locator('#news-btn .dot').count(), 0, 'a first visit: nothing is new to a new player, no dot');
   // A returning player (who ran an earlier version) but never opened What's new: the newest entry is news.
   await page.evaluate((s) => { localStorage.removeItem(`${s}.newsSeen`); localStorage.setItem(`${s}.lastVersion`, '"0.4.4"'); }, STORE);
   await page.reload();
   await page.locator('#grid .card').waitFor();
+  await newsIn(page);
   assert.equal(await page.locator('#news-btn .dot').count(), 1, 'unseen news: a dot on the button');
   assert.equal(await page.locator('footer .kit-news-link .kit-dot').count(), 1, 'and on the footer\'s link');
   await page.locator('footer .kit-news-link').click();
   assert.ok(await page.locator('dialog.kit-news-sheet').evaluate((d) => d.open), 'What\'s new opens');
-  assert.equal(await page.locator('.kit-news li').count(), (await page.evaluate(() => window.ECO_NEWS.length)), 'every entry');
+  assert.equal(await page.locator('.kit-news li').count(), NEWS.length, 'every entry');
   assert.match(await page.locator('.kit-clog-link a').getAttribute('href'), /github\.com\/grojasv\/economics-game\/blob\/main\/CHANGELOG\.md$/, 'the technical changelog, on GitHub');
   await page.locator('.kit-sheet-x').click();
   assert.equal(await page.locator('#news-btn .dot').count(), 0, 'seen news: no dot');
   assert.equal(await page.locator('footer .kit-dot').count(), 0, 'seen news: no dot in the footer');
   await page.reload();
   await page.locator('#grid .card').waitFor();
+  await newsIn(page);
   assert.equal(await page.locator('#news-btn .dot').count(), 0, 'still no dot after a reload');
   assert.ok(await page.locator('#install').isHidden(), 'no install tip where the browser cannot install and it is not an iPhone');
   await page.locator('#mascot').click();
@@ -766,6 +772,7 @@ await test('service worker: cache named after the version, old cache deleted, an
   await ctx.setOffline(true);
   await page.goto(URL_);
   await page.locator('#grid .card').waitFor();
+  assert.equal(await newsIn(page), NEWS.length, 'offline, What\'s new (data/news.json) loads from the cache');
   await page.goto(QUIZ);
   assert.equal(await page.evaluate(() => window.QuizDebug.bankSize()), 150, 'offline, the quiz and its questions load from the cache');
   await ctx.setOffline(false);

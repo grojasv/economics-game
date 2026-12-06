@@ -25,7 +25,7 @@ Economics games for an adult audience (working title). Plain HTML/CSS/JS, no bui
 
 ## Changelogs (update on every change, in the same commit)
 - `CHANGELOG.md` — technical, Keep a Changelog + SemVer.
-- `news.js` — player-facing, short, ES/CA/EN, `id` always increasing. Pure technical changes don't go here.
+- `data/news.json` — player-facing, short, ES/CA/EN, `id` always increasing, newest first (`id`, `version`, `date`, `emoji`, `text: { es, ca, en }`). The hub fetches it (`Kit.news.create({ url })`, offline from `PRECACHE`) and rvlabs.app reads it from Pages, so it stays plain JSON. Pure technical changes don't go here.
 - Every release: bump `VERSION` in `shared/app.js`; `CACHE` in `sw.js` is `economics-game-<version>` (e.g. `economics-game-0.4.3`). Headings: `## [x.y.z] — YYYY-MM-DD`.
 
 ## Checks and tooling

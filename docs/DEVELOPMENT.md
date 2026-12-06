@@ -9,7 +9,7 @@ index.html           hub (with Duro's intro, once per app open)
 app.json             what the app is: id, names, colours, URL, storage prefix eco, Duro's costume (kit/tools/app-json.mjs)
 kit/                 the RV Labs kit, vendored from the skeleton: never edit it here (see below)
 games.js             game catalogue shown on the hub (ECO_GAMES)
-news.js              player-facing "What's new" (ECO_NEWS)
+data/news.json       player-facing "What's new" (the hub fetches it through Kit.news; rvlabs.app reads it too)
 CHANGELOG.md         technical changelog (SemVer)
 shared/app.js        mascot Duro, animations, toast, and the kit set up for every page: storage, language, updates, costumes, secrets (window.Eco)
 shared/audio.js      music, sound effects and Duro's voice, one mute (window.EcoAudio)
@@ -43,7 +43,7 @@ package.json         dev tooling only (playwright-core, sherpa-onnx-node for the
 | `season.js` | every page | Duro's costume of the day (`app.json` `costume`, `svg.duro`) |
 | `secrets.js` | every page | five taps on Duro, the Konami code, a long press on the version in the hub's footer |
 | `intro.js` | hub `<head>` | decides the intro before the first paint; `Kit.intro.play` draws Duro's toss |
-| `install.js`, `news.js`, `backup.js` | hub | the install box, What's new (`news.js` at the root is its data), *Your data* |
+| `install.js`, `news.js`, `backup.js` | hub | the install box, What's new (its data is `data/news.json`, fetched with `Kit.news.create({ url })`; the dots wait for `N.ready`), *Your data* |
 | `footer.js` | hub | the footer line: version · What's new · Changelog · Music room · Your data (`links`) · RV Labs; it redraws on a language change |
 
 | `speech.js` | quiz | Duro's voice: the recorded Spanish clips (`speech/`), the phone's voice for Catalan and English, the voice picker in the start screen's "Duro's voice" box |
@@ -78,7 +78,7 @@ npm install          # once: playwright-core, which drives your Google Chrome
 npm test
 ```
 
-`scripts/validate.mjs` checks, without a browser: one version in `shared/app.js`, the newest `CHANGELOG.md` entry and the cache name; every file in `PRECACHE` exists and every local file a page loads is in it; every `{ es, ca, en }` string has all three languages; the quiz's questions (ids, categories, tiers, syllabus tags, four options); `games.js` and `news.js`; the tags in `index.html` and the manifest.
+`scripts/validate.mjs` checks, without a browser: one version in `shared/app.js`, the newest `CHANGELOG.md` entry and the cache name; every file in `PRECACHE` exists and every local file a page loads is in it; every `{ es, ca, en }` string has all three languages; the quiz's questions (ids, categories, tiers, syllabus tags, four options); `games.js` and `data/news.json` (valid JSON, ids newest first, versions in `CHANGELOG.md`, all three languages; no page loads a `news.js`); the tags in `index.html` and the manifest.
 
 `node kit/tools/check.mjs` checks that `kit/` is an untouched copy, `node kit/tools/app-json.mjs` that `app.json` and the places that repeat it agree. `scripts/test.mjs` tests the kit's backup on a real player's data and the season calendar, without a browser.
 
@@ -96,7 +96,7 @@ Updates are the kit's (`kit/update.js`): whenever the app comes back to the scre
 
 Every change, in the same commit:
 1. `CHANGELOG.md`: new version section on top.
-2. `news.js`: a short ES/CA/EN line, only if a player would notice.
+2. `data/news.json`: a short ES/CA/EN entry (`id` one higher than the newest, `version`, `date`, `emoji`, `text`) on top, only if a player would notice.
 3. Bump `VERSION` in `shared/app.js` and set `CACHE` in `sw.js` to `economics-game-<version>`; add new files to `PRECACHE`.
 4. `npm test` passes.
 5. After the push, once Pages serves the new `sw.js`: `node scripts/test-phone.mjs --live`.

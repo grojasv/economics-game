@@ -1,10 +1,10 @@
 // Checks the data, the strings, the version and the offline list: node scripts/validate.mjs
-// In the style of the RV Labs skeleton's validate.mjs, adapted to this hub (shared/app.js, games/, news.js, games.js).
+// In the style of the RV Labs skeleton's validate.mjs, adapted to this hub (shared/app.js, games/, games.js, data/news.json).
 // - every { es, ca, en } string in the scripts and the pages' inline scripts has all three languages, in that order
 // - the quiz's question bank (games/quiz/questions-*.js): ids, categories, tiers, syllabus tags, four options, all three languages
 // - what Duro says aloud: games/quiz/lines.js has every pool in three languages, the 15 steps; a Spanish question or hint written
 //   with figures or symbols the recorded voice would misread ("1.000 €", "4 %", "PIB") has a spoken form (sayEs, hintSayEs)
-// - games.js and news.js are well formed
+// - games.js and data/news.json are well formed (the hub fetches What's new from data/news.json; nothing loads a news.js)
 // - one version in shared/app.js, the newest CHANGELOG.md entry and the service worker's cache name economics-game-<version>
 // - every file in the service worker's PRECACHE exists, and every local file a page loads is in PRECACHE
 // - index.html has the tags in the skeleton's docs/CONVENTIONS.md, icons/og.png is 1200 × 630, and the icons are the ones kit/tools/icons.mjs makes
@@ -33,7 +33,7 @@ function load(...files) {
 
 // ---------- every { es: …, ca: …, en: … } in the scripts is complete ----------
 const pages = ['index.html', 'games/quiz/index.html', 'music/index.html'];
-const scriptFiles = ['games.js', 'news.js', 'shared/app.js', 'shared/audio.js',
+const scriptFiles = ['games.js', 'shared/app.js', 'shared/audio.js',
   ...readdirSync(join(root, 'games/quiz')).filter((f) => f.endsWith('.js')).map((f) => `games/quiz/${f}`)];
 const inline = (page) => [...read(page).matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n');
 const STR = String.raw`('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|\x60(?:[^\x60\\]|\\.)*\x60)`;
@@ -128,7 +128,7 @@ if (appJson.id !== ID || appJson.prefix !== STORE) err(`app.json: id must be ${I
 if (!app.includes(`const STORE = '${STORE}'`) || !app.includes('Kit.store(STORE)')) err(`shared/app.js: the store must keep the '${STORE}.' prefix (Kit.store(STORE))`);
 if (!read('shared/audio.js').includes(`'${STORE}.muted'`)) err(`shared/audio.js: the mute key must be '${STORE}.muted'`);
 
-// ---------- games.js and news.js ----------
+// ---------- games.js and data/news.json ----------
 const games = load('games.js').ECO_GAMES || [];
 if (!games.length) err('games.js: no games');
 const gameIds = new Set();
@@ -141,7 +141,9 @@ for (const g of games) {
   if (!g.icon) err(`${w}: no icon`);
   tri(g.name, `${w} name`); tri(g.tagline, `${w} tagline`);
 }
-const news = load('news.js').ECO_NEWS || [];
+let news = [];
+try { news = json('data/news.json'); } catch (e) { err(`data/news.json: not valid JSON (${e.message})`); }
+if (!Array.isArray(news) || !news.length) { err('data/news.json: must be a non-empty array, newest first'); news = []; }
 news.forEach((n, i) => {
   const w = `news ${n.id}`;
   if (!Number.isInteger(n.id) || (i && n.id >= news[i - 1].id)) err(`${w}: ids must be whole numbers, newest (highest) first`);
@@ -164,7 +166,9 @@ for (const page of pages) {
     if (!precache.includes(f) && !f.endsWith('og.png') && !f.endsWith('-512.png')) err(`${page} loads ${u}, which is not in sw.js PRECACHE`);
   }
 }
-for (const f of [...scriptFiles, ...qFiles]) if (!precache.includes(f)) err(`${f} is not in sw.js PRECACHE`);
+for (const f of [...scriptFiles, ...qFiles, 'data/news.json']) if (!precache.includes(f)) err(`${f} is not in sw.js PRECACHE`);
+if (existsSync(join(root, 'news.js')) || precache.includes('news.js')) err('news.js is gone: What\'s new lives in data/news.json');
+for (const page of pages) if (/news\.js"/.test(read(page).replace(/kit\/news\.js"/g, ''))) err(`${page}: loads news.js; What's new is data/news.json (Kit.news with url)`);
 
 // ---------- index.html: browser-facing conventions ----------
 const tag = (re, what) => { const m = html.match(re); if (!m) err(`index.html: no ${what}`); return m?.[1]; };

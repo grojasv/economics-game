@@ -179,7 +179,6 @@
   </div>
 
   <script src="games.js"></script>
-  <script src="news.js"></script>
   <script src="kit/core.js"></script>
   <script src="kit/update.js"></script>
   <script src="kit/install.js"></script>
@@ -250,22 +249,28 @@
 
     const changelogURL = E.REPO + '/blob/main/CHANGELOG.md';
 
-    // What's new (Kit.news): the dot while the newest entry is unseen; the sheet, with the technical changelog on GitHub.
+    // What's new (Kit.news, data/news.json): the dot while the newest entry is unseen; the sheet, with the technical changelog on GitHub.
     // A first visit counts everything as seen; a returning player (who has run the app before) gets the newest entry as news.
+    // The entries arrive by fetch (offline: from the worker's cache), after this script has run. "Returning" is read now,
+    // before E.consumeJustUpdated() below writes lastVersion for this visit; the dots are drawn once news.ready resolves,
+    // and the sheet waits for it too, so nothing marks news seen before the entries are in.
     Kit.strings({ changelog: { es: 'Ver el registro técnico completo →', ca: 'Veure el registre tècnic complet →', en: 'See the full technical changelog →' } });
-    const news = Kit.news.create({ items: window.ECO_NEWS || [], store: E.store, returning: () => E.store.get('lastVersion') != null });
+    const news = Kit.news.create({ url: 'data/news.json', store: E.store, returning: E.store.get('lastVersion') != null });
     const newsBtn = document.getElementById('news-btn');
     function renderDot() {
       newsBtn.querySelector('.dot')?.remove();
       if (news.unseen()) newsBtn.insertAdjacentHTML('beforeend', '<span class="dot"></span>');
     }
     function openNews() {
-      news.sheet({ changelog: changelogURL });
-      renderDot();
-      footer.render(); // the footer's dot too
+      news.ready.then(() => {
+        news.sheet({ changelog: changelogURL });
+        renderDot();
+        footer.render(); // the footer's dot too
+      });
     }
     newsBtn.addEventListener('click', openNews);
     renderDot();
+    news.ready.then(() => { renderDot(); footer.render(); });
 
     // Your data (Kit.backup): export to a file and import it back, from the footer. Every key under eco. but lastVersion.
     Kit.backup.start({

@@ -2,7 +2,15 @@
 
 All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/) — new game or feature = minor, fix = patch.
 
-The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
+The player-facing version of this list lives in `data/news.json` (hub → 🗞️ *What's new*).
+
+## [0.8.1] — 2026-12-06
+### Changed
+- **What's new moves from `news.js` to `data/news.json`**, the RV Labs family's file ([the skeleton's conventions](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md)), so rvlabs.app can read the newest lines from GitHub Pages with a plain `fetch`. The eleven entries move as they were: the same ids, versions, dates, emoji and words.
+- The hub loads them with `Kit.news.create({ url: 'data/news.json' })` instead of the `window.ECO_NEWS` script. Whether the player is returning is read before this visit records `lastVersion`, as before; the button's and the footer's red dots are drawn once `news.ready` resolves, and the sheet waits for it too, so a first visit still shows no dot and a returning player still gets the newest entry as news. Offline it comes from the worker's cache.
+- `sw.js` `PRECACHE`: `./data/news.json` in, `./news.js` out. `scripts/validate.mjs` checks the JSON (valid, newest first, versions in this file, all three languages, precached) and that no page loads a `news.js`; the browser test waits for the fetched entries and checks What's new offline.
+- CLAUDE.md and `docs/DEVELOPMENT.md` name `data/news.json`.
+- Service worker cache `economics-game-0.8.1`.
 
 ## [0.8.0] — 2026-12-06
 ### Changed
