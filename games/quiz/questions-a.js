@@ -355,7 +355,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: 'a-27', cat: 'A', tier: 3, src: 'EEAE-A2',
     topic: { es: "Modelos económicos", ca: "Models econòmics", en: "Economic models" },
-    q: { es: "Muchos modelos económicos suponen 'ceteris paribus'. ¿Qué significa este supuesto?", ca: "Molts models econòmics suposen 'ceteris paribus'. Què vol dir aquest supòsit?", en: "Many economic models assume 'ceteris paribus'. What does this assumption mean?" },
+    q: { es: "Muchos modelos económicos suponen «ceteris paribus». ¿Qué significa este supuesto?", ca: "Molts models econòmics suposen «ceteris paribus». Què vol dir aquest supòsit?", en: "Many economic models assume \"ceteris paribus\". What does this assumption mean?" },
     options: [
       { es: "Que el resto de factores no cambia", ca: "Que la resta de factors no canvia", en: "All other factors stay the same" },
       { es: "Que todas las personas actúan igual", ca: "Que totes les persones actuen igual", en: "Everyone behaves the same way" },

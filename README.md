@@ -21,15 +21,17 @@
 - **Three helps:** 50:50, a hint from Duro, and a vote from the market (which can be wrong).
 - **Learn as you play.** Each answer comes with a short explanation, from 150 questions based on the Spanish Bachillerato economics syllabus.
 - **Play against your friends** with a ranking on your phone and a share card with a "beat me" link.
-- **Music that tightens** as the stakes rise, with a timer you can turn off.
+- **Music that tightens** as the stakes rise, with a timer you can turn off; Duro's organ jingle when you tap him and at the top, and a music room that plays every sound of the show.
+- **Your data stays on your phone:** the ranking and your settings, with a backup file you can save and bring back (*Your data* in the footer).
+- **Works offline and installs** like an app; it updates itself, and so does the shared RV Labs kit it is built on. Made for phones from 360×640 up, sideways too.
 
 ## Run it locally
 
 ```bash
-python3 -m http.server 8000
+npm start
 ```
 
-Then open http://localhost:8000/.
+Then open http://localhost:8000/. `npm install` once, then `npm test` runs the checks in Chrome, and `node scripts/shots.mjs` redoes the screenshots above.
 
 ## More
 

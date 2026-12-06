@@ -1,7 +1,7 @@
 // Shared runtime for every page: language, mascot, animations, toast, update check, costumes and secrets,
 // on the RV Labs kit (kit/core.js, update.js, i18n.js, season.js, secrets.js and sound.js load before this file). Exposed as window.Eco.
 (() => {
-  const VERSION = '0.7.1'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
+  const VERSION = '0.7.2'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
   const REPO = 'https://github.com/grojasv/economics-game';
   const LANGS = ['es', 'ca', 'en'];
   const LANG_LABEL = { es: 'ES', ca: 'CA', en: 'EN' };
@@ -51,17 +51,21 @@
   // ---------- mascot: Duro, the coin ----------
   // Every host element ([data-host]) holds an SVG with <g class="eyes">. The shared
   // code makes it breathe, blink, watch the pointer and hop when tapped.
+  // Each drawing has its own gradient ids: with shared ids every Duro painted with the first one's gradients, and when
+  // that one was hidden (the quiz's start screen during a run) the others lost their gold.
+  let drawn = 0;
   function mascotSVG(mood = 'idle') {
+    const n = ++drawn, face = `duroFace${n}`, rim = `duroRim${n}`;
     const mouth = mood === 'happy'
       ? '<path class="duro-mouth" d="M82 128 Q100 146 118 128" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>'
       : '<path class="duro-mouth" d="M86 130 Q100 138 114 130" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>';
     return `
 <svg class="duro" viewBox="0 0 200 220" role="img" aria-label="Duro">
   <defs>
-    <radialGradient id="duroFace" cx="40%" cy="35%" r="70%">
+    <radialGradient id="${face}" cx="40%" cy="35%" r="70%">
       <stop offset="0" stop-color="#ffe9a6"/><stop offset=".55" stop-color="#e9b949"/><stop offset="1" stop-color="#b9822a"/>
     </radialGradient>
-    <linearGradient id="duroRim" x1="0" y1="0" x2="1" y2="1">
+    <linearGradient id="${rim}" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#f6d57a"/><stop offset="1" stop-color="#8f5f17"/>
     </linearGradient>
   </defs>
@@ -71,9 +75,9 @@
     <path class="duro-leg" d="M120 176 L126 200 h10" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     <path class="duro-arm duro-arm-l" d="M28 104 Q10 112 14 132" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>
     <path class="duro-arm duro-arm-r" d="M172 104 Q190 96 188 76" fill="none" stroke="#3a2a12" stroke-width="5" stroke-linecap="round"/>
-    <circle cx="100" cy="100" r="80" fill="url(#duroRim)"/>
+    <circle cx="100" cy="100" r="80" fill="url(#${rim})"/>
     <circle cx="100" cy="100" r="76" fill="none" stroke="#7a4f12" stroke-width="5" stroke-dasharray="2 5" opacity=".55"/>
-    <circle cx="100" cy="100" r="66" fill="url(#duroFace)" stroke="#a87322" stroke-width="2"/>
+    <circle cx="100" cy="100" r="66" fill="url(#${face})" stroke="#a87322" stroke-width="2"/>
     <path d="M58 70 A50 50 0 0 1 120 46" fill="none" stroke="#fff6d6" stroke-width="6" stroke-linecap="round" opacity=".55"/>
     <path d="M70 80 q10 -8 20 -2" fill="none" stroke="#3a2a12" stroke-width="4" stroke-linecap="round"/>
     <path d="M110 76 q10 -6 20 2" fill="none" stroke="#3a2a12" stroke-width="4" stroke-linecap="round"/>

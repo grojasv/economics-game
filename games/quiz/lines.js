@@ -71,7 +71,7 @@
     ],
     // The end of a game (after a cash out the cash line is the last word).
     win: [
-      { es: '¡Un millón seiscientos treinta y ocho mil cuatrocientos euros! Eso es el interés compuesto.', ca: 'Un milió sis-cents trenta-vuit mil quatre-cents euros! Això és l’interès compost.', en: 'One million six hundred and thirty-eight thousand four hundred euros! That is compound interest.' },
+      { es: '¡Un millón seiscientos treinta y ocho mil cuatrocientos euros! Eso es el interés compuesto.', ca: 'Un milió sis-cents trenta-vuit mil quatre-cents euros! Això és l\'interès compost.', en: 'One million six hundred and thirty-eight thousand four hundred euros! That is compound interest.' },
     ],
     fall: [
       { es: 'Te quedas con tu red de seguridad. ¡Bien jugado!', ca: 'Et quedes la teva xarxa de seguretat. Ben jugat!', en: 'You keep your safety net. Well played!' },

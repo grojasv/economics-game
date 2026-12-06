@@ -76,7 +76,7 @@
     quitNo: { es: 'Seguir jugando', ca: 'Continuar jugant', en: 'Keep playing' },
     quitYes: { es: 'Abandonar', ca: 'Abandonar', en: 'Quit' },
     duroSays: { es: 'Duro:', ca: 'En Duro:', en: 'Duro:' },
-    challenge: { es: '{n} se llevó {p}. ¿Le superas?', ca: "{n} s'ha emportat {p}. El superes?", en: '{n} took home {p}. Can you beat that?' },
+    challenge: { es: '{n} se llevó {p}. ¿Lo superas?', ca: "{n} s'ha emportat {p}. El superes?", en: '{n} took home {p}. Can you beat that?' },
     shareText: {
       es: '🪙 {n}: {p} en «¿Te lo llevas?» (escalón {s}/15). ¿Me superas?',
       ca: "🪙 {n}: {p} a «T'ho emportes?» (esglaó {s}/15). Em superes?",
@@ -96,6 +96,8 @@
     const s = String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, E.lang === 'en' ? ',' : '.');
     return E.lang === 'en' ? '€' + s : s + ' €';
   };
+  // A question's text as shown: a figure keeps its € or % on the same line ("50 €" never ends a line on "50").
+  const shown = (o) => E.t(o).replace(/(\d) (?=[€%])/g, '$1\u00a0');
   const $ = (id) => document.getElementById(id);
   const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
@@ -159,7 +161,7 @@
   function renderChallenge() {
     const el = $('challenge');
     el.hidden = !challenge;
-    if (challenge) el.textContent = '🥊 ' + fill('challenge', { n: challenge.n, p: money(challenge.p) });
+    if (challenge) el.textContent = '🥊 ' + fill('challenge', { n: challenge.n, p: money(challenge.p).replace(' ', '\u00a0') }); // the sum never breaks before its €
   }
   renderChallenge();
 
@@ -237,13 +239,13 @@
   function renderQuestion() {
     const q = run.q;
     $('q-cat').textContent = E.t(CATS[q.cat]);
-    $('q-text').textContent = E.t(q.q);
+    $('q-text').textContent = shown(q.q);
     const letters = 'ABCD';
     $('answers').innerHTML = run.order.map((oi, pos) => {
       const gone = run.removed.has(oi) ? ' gone' : '';
       const pct = run.market ? `<span class="pct">${run.market[oi]}%</span>` : '<span></span>';
       const fillStyle = run.market ? ` style="--mkt:${run.market[oi]}%"` : '';
-      return `<button type="button" class="ans${gone}${run.market ? ' voted' : ''}" data-oi="${oi}"${fillStyle}><span class="k">${letters[pos]}</span><span>${E.t(q.options[oi])}</span>${pct}</button>`;
+      return `<button type="button" class="ans${gone}${run.market ? ' voted' : ''}" data-oi="${oi}"${fillStyle}><span class="k">${letters[pos]}</span><span>${shown(q.options[oi])}</span>${pct}</button>`;
     }).join('');
     $('answers').classList.toggle('locked', run.answered);
   }
@@ -254,7 +256,11 @@
     $('ll-market').disabled = !run.lifelines.market || run.answered;
     const canCash = run.step > 1 && !run.answered;
     $('cash-btn').disabled = !canCash;
-    $('cash-btn').textContent = `💰 ${E.t('cashOut')} ${money(prize(run.step - 1))}`;
+    // The label and the sum are two pieces that never break inside: on a narrow screen the sum goes to a second line.
+    const sum = Object.assign(document.createElement('span'), { className: 'cash-sum', textContent: money(prize(run.step - 1)) });
+    const label = document.createElement('span');
+    label.append(Object.assign(document.createElement('span'), { className: 'cash-ico', textContent: '💰 ' }), E.t('cashOut'));
+    $('cash-btn').replaceChildren(label, sum);
   }
 
   // ---------- timer ----------
@@ -335,7 +341,7 @@
     const title = $('reveal-title');
     title.className = 'reveal-title ' + (ok ? 'ok' : 'ko');
     title.textContent = ok ? `✓ ${E.t('right')} ${money(prize(run.step))}` : `✗ ${E.t(timedOut ? 'timeUp' : 'wrong')}`;
-    $('reveal-why').textContent = (ok ? '' : `${E.t('rightWas')}: «${E.t(q.options[0])}». `) + E.t(q.why);
+    $('reveal-why').textContent = (ok ? '' : `${E.t('rightWas')}: «${shown(q.options[0])}». `) + shown(q.why);
     $('reveal-tag').textContent = `${q.src} · ${E.t(q.topic)}`;
     const last = !ok || run.step === STEPS;
     $('next-btn').textContent = E.t(last ? 'seeResult' : 'next');
@@ -385,7 +391,7 @@
     h.textContent = '';
     const b = document.createElement('b'); b.textContent = `🪙 ${E.t('duroSays')} `;
     const x = document.createElement('span'); x.className = 'x'; x.textContent = '✕';
-    h.append(b, E.t(run.q.hint), x);
+    h.append(b, shown(run.q.hint), x);
     h.hidden = false;
   }
   $('hint').addEventListener('click', () => { $('hint').hidden = true; });   // closing the bubble lets him finish the hint
@@ -528,10 +534,7 @@
     const how = run.kind === 'win' ? 'cardWin' : run.kind === 'cash' ? 'cardCash' : run.banked ? 'cardFall' : 'cardZero';
     return {
       title: E.t('title'),
-      // The trailing hair space is not drawn (the kit wraps on spaces), but the kit measures it when it shrinks a long prize to
-      // one line: kit/share.js 1.3.0 rounds the font size after shrinking, so "1.638.400 €" came out a fraction of a pixel too
-      // wide and the € (or, as one word, the last digit) fell to a line of its own.
-      value: `${money(run.banked)}\u200a`,
+      value: money(run.banked),
       label: E.t(how),
       lines: [`${name} · ${E.t('step')} ${run.reached}/15`, E.t('cardBeat')],
       pose: run.kind === 'fall' ? 'idle' : 'happy',

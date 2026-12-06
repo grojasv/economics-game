@@ -350,7 +350,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
       en: 'A public good is non-rival (one person using it does not stop another) and non-excludable (you cannot stop non-payers from using it).',
     },
     hint: {
-      es: 'Piensa en qué pasa cuando alguien la aprovecha sin pagar.',
+      es: 'Piensa en qué pasa cuando alguien lo aprovecha sin pagar.',
       ca: "Pensa què passa quan algú l'aprofita sense pagar.",
       en: 'Think about what happens when someone uses it without paying.',
     },
@@ -545,10 +545,10 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
       en: 'A firm sells a product with very elastic demand and raises its price. What happens to total revenue?',
     },
     options: [
-      { es: 'Disminuyen', ca: 'Disminueixen', en: 'They fall' },
-      { es: 'Aumentan', ca: 'Augmenten', en: 'They rise' },
-      { es: 'No cambian', ca: 'No canvien', en: 'They stay the same' },
-      { es: 'Se duplican', ca: 'Es dupliquen', en: 'They double' },
+      { es: 'Disminuyen', ca: 'Disminueixen', en: 'It falls' },
+      { es: 'Aumentan', ca: 'Augmenten', en: 'It rises' },
+      { es: 'No cambian', ca: 'No canvien', en: 'It stays the same' },
+      { es: 'Se duplican', ca: 'Es dupliquen', en: 'It doubles' },
     ],
     why: {
       es: 'Si la demanda es elástica, la cantidad cae en mayor proporción que lo que sube el precio, así que precio × cantidad disminuye.',
@@ -560,6 +560,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
       ca: 'Ingressos = preu × quantitat. Què canvia més en percentatge?',
       en: 'Revenue = price × quantity. Which changes more in percentage terms?',
     },
+    hintSayEs: 'Los ingresos son el precio por la cantidad. ¿Qué cambia más en porcentaje?',
   },
   {
     id: 'b-23', cat: 'B', tier: 3, src: 'ECO-B',
@@ -696,9 +697,9 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     id: 'b-28', cat: 'B', tier: 3, src: 'EDMN-D',
     topic: { es: 'Fuerzas competitivas de Porter', ca: 'Forces competitives de Porter', en: "Porter's five forces" },
     q: {
-      es: 'Para una empresa azucarera, los edulcorantes artificiales son, según las fuerzas de Porter...',
-      ca: 'Per a una empresa sucrera, els edulcorants artificials són, segons les forces de Porter...',
-      en: "For a sugar producer, artificial sweeteners are, in Porter's five forces...",
+      es: 'Para una empresa azucarera, los edulcorantes artificiales son, según las fuerzas de Porter…',
+      ca: 'Per a una empresa sucrera, els edulcorants artificials són, segons les forces de Porter…',
+      en: "For a sugar producer, artificial sweeteners are, in Porter's five forces…",
     },
     options: [
       { es: 'Una amenaza de productos sustitutivos', ca: 'Una amenaça de productes substitutius', en: 'A threat of substitute products' },

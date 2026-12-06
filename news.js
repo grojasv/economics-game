@@ -3,6 +3,14 @@
 // The technical list is CHANGELOG.md.
 window.ECO_NEWS = [
   {
+    id: 10, version: '0.7.2', date: '2026-12-06', emoji: '🪙',
+    text: {
+      es: 'Duro vuelve a brillar en oro durante la partida y al final. «Me lo llevo» muestra siempre la cifra entera, también en pantallas pequeñas, y la pista de Duro ya no tapa la pregunta con el móvil en horizontal. Algunas preguntas tienen ahora un texto más claro.',
+      ca: "En Duro torna a brillar d'or durant la partida i al final. «M'ho emporto» mostra sempre la xifra sencera, també en pantalles petites, i la pista d'en Duro ja no tapa la pregunta amb el mòbil en horitzontal. Algunes preguntes tenen ara un text més clar.",
+      en: 'Duro shines gold again during the run and at the end. Cash out always shows the whole sum, on small screens too, and with your phone sideways Duro\'s hint no longer covers the question. Some questions read more clearly now.',
+    },
+  },
+  {
     id: 9, version: '0.7.0', date: '2026-12-05', emoji: '🎺',
     text: {
       es: 'Duro tiene sintonía: tócalo y suena su cortinilla de concurso, y también al llegar a la cima. Al final de cada partida, «Guardar y compartir» crea una tarjeta con tu premio y Duro para enviarla a quien quieras retar. En la sala de música puedes oír todos los sonidos del concurso.',

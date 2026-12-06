@@ -99,7 +99,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     hint: {
       es: "«Macro» mira el total; «micro», las partes.",
       ca: "«Macro» mira el total; «micro», les parts.",
-      en: "‘Macro’ looks at the whole; ‘micro’ at the parts.",
+      en: '"Macro" looks at the whole; "micro" at the parts.',
     },
   },
   {
@@ -490,7 +490,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
     q: {
       es: "En economía, ¿a qué se refiere la equidad?",
       ca: "En economia, a què es refereix l'equitat?",
-      en: "In economics, what does ‘equity’ (fairness) refer to?",
+      en: 'In economics, what does "equity" (fairness) refer to?',
     },
     options: [
       { es: "A un reparto justo de la renta", ca: "A un repartiment just de la renda", en: "A fair distribution of income" },

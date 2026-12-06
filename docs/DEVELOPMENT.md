@@ -24,8 +24,8 @@ music/               music room (tension track preview)
 docs/curriculum.md   official sources for game content (3 Bachillerato economics subjects)
 docs/quiz-spec.md    the quiz's spec
 docs/mascot.svg      Duro, standalone (for the README)
-docs/phones.png      README screenshots
-scripts/             dev tooling (Node + Chrome): validate.mjs, test.mjs, test-speech.mjs, test-browser.mjs, test-phone.mjs, make-icons.mjs, serve.mjs
+docs/phones.png      README screenshots (node scripts/shots.mjs)
+scripts/             dev tooling (Node + Chrome): validate.mjs, test.mjs, test-speech.mjs, test-browser.mjs, test-phone.mjs, make-icons.mjs, shots.mjs, serve.mjs
 docs/PHONE-CHECK.md  what only a real phone can confirm
 .github/workflows/   test.yml (the skeleton's): the kit check and npm test on every push; speech.yml: records the voice again
 package.json         dev tooling only (playwright-core, sherpa-onnx-node for the recordings); the app itself has no dependencies

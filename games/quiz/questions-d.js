@@ -131,7 +131,8 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
       { es: "Reducir la cantidad de dinero", ca: "Reduir la quantitat de diners", en: "Cutting the money supply" },
     ],
     why: { es: "La política fiscal usa el gasto público y los impuestos. Es expansiva cuando aumenta el gasto o baja los impuestos para estimular la demanda.", ca: "La política fiscal fa servir la despesa pública i els impostos. És expansiva quan augmenta la despesa o abaixa els impostos per estimular la demanda.", en: "Fiscal policy works through public spending and taxes. It is expansionary when it raises spending or cuts taxes to boost demand." },
-    hint: { es: "Fiscal = presupuesto del Estado. ¿Qué lo hace empujar la demanda?", ca: "Fiscal = pressupost de l'Estat. Què el fa empènyer la demanda?", en: "Fiscal = the state budget. What makes it push demand up?" },
+    hint: { es: "Fiscal = presupuesto del Estado. ¿Cómo tiene que cambiar para empujar la demanda?", ca: "Fiscal = pressupost de l'Estat. Com ha de canviar per empènyer la demanda?", en: "Fiscal = the state budget. How must it change to push demand up?" },
+    hintSayEs: "Fiscal quiere decir el presupuesto del Estado. ¿Cómo tiene que cambiar para empujar la demanda?",
   },
 
   // ---------- Tier 2 ----------

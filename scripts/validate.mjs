@@ -65,8 +65,8 @@ for (const q of BANK) {
   count[`${q.cat}${q.tier}`] = (count[`${q.cat}${q.tier}`] || 0) + 1;
 }
 // What Duro reads aloud. In Spanish it is recorded sentence by sentence: "1.000" would be cut at its dot into two sentences,
-// and "€", "%" or capital letters are read badly, so those texts carry a spoken form written out in words.
-const unspeakable = (t) => /\d\.\d|[€%$\/₂]|\b[A-ZÁÉÍÓÚ]{2,}\b|«[A-Z]»|\+/.test(t);
+// and "€", "%", "=", "×" or capital letters are read badly, so those texts carry a spoken form written out in words.
+const unspeakable = (t) => /\d\.\d|[€%$\/₂=×]|\b[A-ZÁÉÍÓÚ]{2,}\b|«[A-Z]»|\+/.test(t);
 for (const q of BANK) {
   for (const [k, say] of [['q', 'sayEs'], ['hint', 'hintSayEs']]) {
     if (q[say] != null && (typeof q[say] !== 'string' || /\d|[€%$\/₂]/.test(q[say]))) err(`question ${q.id} ${say}: write the spoken form in words, with no figures or symbols`);

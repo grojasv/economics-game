@@ -333,7 +333,7 @@ await test('quiz: a right answer, a lifeline, cash out, the end screen, the rank
 });
 await test('quiz: a challenge link shows the banner, a wrong answer ends the run with nothing', {}, async (page) => {
   await page.goto(`${QUIZ}?n=Ana&p=51200&s=10`);
-  assert.match(await page.locator('#challenge').innerText(), /Ana.*51\.200 €/);
+  assert.match(await page.locator('#challenge').innerText(), /Ana.*51\.200\u00a0€/, 'the sum keeps its € (no break between)');
   await page.locator('#timer-opt').uncheck();
   assert.ok(await page.locator('#timer-note').isVisible(), 'without the timer the run is not ranked');
   assert.equal(await stored(page, 'quiz.timer'), false);
@@ -346,6 +346,57 @@ await test('quiz: a challenge link shows the banner, a wrong answer ends the run
   await page.locator('#s-end:not([hidden])').waitFor();
   assert.equal((await page.locator('#end-prize').innerText()).trim(), '0 €');
   assert.ok(await page.locator('#unranked').isVisible(), 'the end screen says the run is not ranked');
+});
+// 0.7.2: every Duro used the first one's gradients (fixed ids), so during a run, with the start screen hidden, the Duro on the
+// question card and on the end screen had no gold. Each drawing now carries its own.
+await test('Duro: every drawing paints with its own gradients, also while the start screen is hidden', {}, async (page) => {
+  await startQuiz(page);
+  await answerRight(page);
+  await page.locator('#next-btn').click();
+  await page.locator('#cash-btn:not([disabled])').click();
+  await page.locator('#s-end:not([hidden])').waitFor({ timeout: 4000 });
+  const bad = await page.evaluate(() => {
+    const out = [], svgs = [...document.querySelectorAll('svg.duro')];
+    const ids = svgs.flatMap((s) => [...s.querySelectorAll('[id]')].map((e) => e.id));
+    if (new Set(ids).size !== ids.length) out.push(`ids repeat: ${ids.join(' ')}`);
+    for (const s of svgs) for (const e of s.querySelectorAll('[fill^="url(#"]')) {
+      const id = e.getAttribute('fill').slice(5, -1);
+      if (!s.querySelector(`#${CSS.escape(id)}`)) out.push(`${s.parentElement.id || s.parentElement.className}: ${id} is not in its own drawing`);
+    }
+    return { out, n: svgs.length };
+  });
+  assert.ok(bad.n >= 3, 'the start, question and end Duros are drawn');
+  assert.deepEqual(bad.out, []);
+});
+// 0.7.2: at 360 px "M'ho emporto 1.600 €" lost its € to an ellipsis, and "els 50 €" left the € alone on the next line.
+await test('quiz: Cash out shows the whole sum on the floor screen, and a figure keeps its € on its line', { width: 360, height: 640 }, async (page) => {
+  await page.goto(QUIZ);
+  await page.evaluate(() => window.Eco.setLang('ca'));
+  await page.locator('#play-btn').click();
+  await page.locator('#s-play .ans').first().waitFor();
+  for (const step of [6, 15]) {
+    await page.evaluate((s) => window.QuizDebug.render(window.QuizDebug.bank.find((q) => q.id === 'a-26'), s), step);
+    const r = await page.evaluate(() => {
+      const b = document.getElementById('cash-btn'), sum = b.querySelector('.cash-sum'), br = b.getBoundingClientRect(), sr = sum.getBoundingClientRect();
+      return { text: sum.textContent, inside: sr.left >= br.left - 1 && sr.right <= br.right + 1 && sr.top >= br.top - 1 && sr.bottom <= br.bottom + 1, cut: b.scrollWidth > b.clientWidth + 1, h: br.height,
+        option: [...document.querySelectorAll('.ans')].map((a) => a.textContent).find((t) => t.includes('malbaratar')) };
+    });
+    assert.ok(r.inside && !r.cut, `step ${step}: the sum ${r.text} is whole inside Cash out`);
+    assert.ok(r.h >= 44, `step ${step}: Cash out is at least 44 px tall (${r.h})`);
+    assert.match(r.option, /50 €/, 'the figure and its € do not break apart');
+  }
+});
+// 0.7.2: with the phone's text at 130 % "50:50" ran over its button's edge, and the ranking's date line was cut.
+await test('quiz: with bigger text 50:50 stays inside its button and the ranking shows the whole date', { width: 360, height: 640, text: 130 }, async (page) => {
+  await page.addInitScript(() => localStorage.setItem('eco.quiz.scores', JSON.stringify([{ name: 'Maximiliano Ruiz', prize: 1600, step: 5, kind: 'cash', date: '2026-12-05', id: 1 }])));
+  await startQuiz(page);
+  const life = await page.evaluate(() => { const b = document.getElementById('ll-5050'), s = b.querySelector('span'); const br = b.getBoundingClientRect(), sr = s.getBoundingClientRect(); return sr.left >= br.left + 1 && sr.right <= br.right - 1; });
+  assert.ok(life, '50:50 inside its button');
+  await page.goto(QUIZ);
+  await page.locator('#rank-btn').click();
+  await page.locator('#rank-sheet[open] .rank li').first().waitFor();
+  const cut = await page.evaluate(() => [...document.querySelectorAll('.rank .who small')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
+  assert.deepEqual(cut, [], 'the step and date line is whole');
 });
 
 // ---------- the kit: costumes, Your data (backup and restore), secrets ----------

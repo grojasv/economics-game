@@ -4,6 +4,21 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.7.2] — 2026-12-06
+### Fixed
+- **Duro had lost his gold on the quiz.** Every drawing used the same gradient ids (`duroFace`, `duroRim`), so each Duro painted with the first one's gradients; during a run the first one (the start screen's) is hidden, and the Duro on the question card and on the end screen came out hollow (paper-coloured in light, dark in dark). `Eco.mascotSVG()` now numbers its ids per drawing. Test: every drawing paints with its own gradients while the start screen is hidden.
+- **Cash out showed the whole sum only when it fitted.** At 360 px in Catalan "M'ho emporto 1.600 €" lost its € to an ellipsis (and every language lost more on the higher steps). The label and the sum are now two unbreakable pieces and the sum takes a second line when needed (the button stays at least 44 px tall); a narrow button (the floor, sideways) leaves out the 💰 (a container query), and only with the biggest text sizes may the label end in an ellipsis, never the sum. Test at 360×640: the sum is whole on steps 6 and 15.
+- A figure keeps its € or % on its line in questions, answers, hints and explanations ("els 50 / €" no longer happened), and the challenge banner's sum keeps its € ("51.200 / €." at 130 % text). Display only: the texts and their recordings are unchanged.
+- Sideways, Duro's hint covered the question it helps with and half of Cash out: it now sits over the ladder and the timer.
+- With the phone's text at 130 %, "50:50" ran over its button (the helps now grow with the text) and the ranking's step-and-date line was cut (it wraps now). Test.
+- Questions: the English options of b-22 said "They fall" about revenue (now "It falls"…); e-24's English question read "what pays for a firm" (now "what is best for a firm"); b-14's Spanish hint said "la aprovecha" about *el alumbrado* (now "lo"); d-10's hint is clearer in all three languages ("How must it change to push demand up?"); a-27 writes «ceteris paribus» in guillemets, b-28 ends on an ellipsis character, the English quotes are double quotes everywhere, and a Catalan line of Duro's has a straight apostrophe like the rest. b-22 and d-10's hints get a spoken form (`hintSayEs`): "=" and "×" were read as symbols. Six Spanish clips recorded again.
+- The challenge banner in Spanish: "¿Lo superas?" (was "¿Le superas?", leísmo with any name).
+### Changed
+- The share card's prize no longer carries the trailing hair space that worked around kit 1.3.0's fit (kit 1.3.1 fits the value by itself; the test that the prize is on one line, light and dark, in ES/CA/EN with the longest names, still passes).
+- `scripts/validate.mjs` also asks for a spoken form when a Spanish question or hint has "=" or "×".
+- `scripts/shots.mjs` makes the README's `docs/phones.png` (three phones, English, light, no seasonal costume), now redone; the README describes the sounds, *Your data*, the automatic kit updates and the 360×640 floor, and runs locally with `npm start`.
+- Service worker cache `economics-game-0.7.2`.
+
 ## [0.7.1] — 2026-12-05
 ### Changed
 - **Kit 1.3.1** (from 1.3.0), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

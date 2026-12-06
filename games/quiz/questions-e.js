@@ -4,7 +4,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: "e-01", cat: "E", tier: 1, src: "ECO-E",
     topic: { es: "Economía circular", ca: "Economia circular", en: "Circular economy" },
-    q: { es: "¿Qué tres «R» resumen la economía circular?", ca: "Quines tres «R» resumeixen l'economia circular?", en: "Which three 'Rs' sum up the circular economy?" },
+    q: { es: "¿Qué tres «R» resumen la economía circular?", ca: "Quines tres «R» resumeixen l'economia circular?", en: "Which three \"Rs\" sum up the circular economy?" },
     sayEs: "¿Qué tres erres resumen la economía circular?",
     options: [
       { es: "Reducir, reutilizar, reciclar", ca: "Reduir, reutilitzar, reciclar", en: "Reduce, reuse, recycle" },
@@ -153,7 +153,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: "e-12", cat: "E", tier: 2, src: "ECO-E",
     topic: { es: "Economía gig", ca: "Economia gig", en: "Gig economy" },
-    q: { es: "¿Qué caracteriza el trabajo en la llamada «economía gig»?", ca: "Què caracteritza la feina en l'anomenada «economia gig»?", en: "What characterises work in the so-called 'gig economy'?" },
+    q: { es: "¿Qué caracteriza el trabajo en la llamada «economía gig»?", ca: "Què caracteritza la feina en l'anomenada «economia gig»?", en: "What characterises work in the so-called \"gig economy\"?" },
     options: [
       { es: "Encargos sueltos, a menudo vía app", ca: "Encàrrecs solts, sovint amb una app", en: "One-off tasks, often via an app" },
       { es: "Contratos indefinidos a jornada completa", ca: "Contractes indefinits a jornada completa", en: "Permanent full-time contracts" },
@@ -161,7 +161,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
       { es: "Trabajo en cadena en una fábrica", ca: "Treball en cadena en una fàbrica", en: "Assembly-line factory work" },
     ],
     why: { es: "En la economía gig se cobra por tarea o encargo (un reparto, un trayecto), casi siempre a través de una plataforma digital, con horarios flexibles y menos estabilidad.", ca: "En l'economia gig es cobra per tasca o encàrrec (un repartiment, un trajecte), gairebé sempre amb una plataforma digital, amb horaris flexibles i menys estabilitat.", en: "In the gig economy people are paid per task (a delivery, a ride), almost always via a digital platform, with flexible hours and less stability." },
-    hint: { es: "«Gig» viene del mundo de la música: un bolo.", ca: "«Gig» ve del món de la música: un bolo.", en: "'Gig' comes from music: a single show." },
+    hint: { es: "«Gig» viene del mundo de la música: un bolo.", ca: "«Gig» ve del món de la música: un bolo.", en: "\"Gig\" comes from music: a single show." },
   },
   {
     id: "e-13", cat: "E", tier: 2, src: "ECO-E",
@@ -312,7 +312,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: "e-24", cat: "E", tier: 3, src: "ECO-E",
     topic: { es: "Comercio de emisiones", ca: "Comerç d'emissions", en: "Emissions trading" },
-    q: { es: "En un mercado de derechos de emisión, ¿qué le conviene a una empresa que puede reducir CO₂ por menos de lo que vale el derecho?", ca: "En un mercat de drets d'emissió, què li convé a una empresa que pot reduir CO₂ per menys del que val el dret?", en: "Under emissions trading, what pays for a firm that can cut CO₂ for less than the permit price?" },
+    q: { es: "En un mercado de derechos de emisión, ¿qué le conviene a una empresa que puede reducir CO₂ por menos de lo que vale el derecho?", ca: "En un mercat de drets d'emissió, què li convé a una empresa que pot reduir CO₂ per menys del que val el dret?", en: "Under emissions trading, what is best for a firm that can cut CO₂ for less than the permit price?" },
     sayEs: "En un mercado de derechos de emisión, ¿qué le conviene a una empresa que puede reducir ce o dos por menos de lo que vale el derecho?",
     options: [
       { es: "Reducir y vender los derechos que sobran", ca: "Reduir i vendre els drets que li sobren", en: "Cut and sell its spare permits" },
@@ -366,7 +366,7 @@ window.ECO_QUESTIONS = (window.ECO_QUESTIONS || []).concat([
   {
     id: "e-28", cat: "E", tier: 3, src: "EEAE-B",
     topic: { es: "Patentes y marcas", ca: "Patents i marques", en: "Patents and trademarks" },
-    q: { es: "Inventas un tapón con un mecanismo nuevo y lo llamas «Clikko». ¿Cómo proteges cada cosa?", ca: "Inventes un tap amb un mecanisme nou i li dius «Clikko». Com protegeixes cada cosa?", en: "You invent a cap with a new mechanism and call it 'Clikko'. How do you protect each part?" },
+    q: { es: "Inventas un tapón con un mecanismo nuevo y lo llamas «Clikko». ¿Cómo proteges cada cosa?", ca: "Inventes un tap amb un mecanisme nou i li dius «Clikko». Com protegeixes cada cosa?", en: "You invent a cap with a new mechanism and call it \"Clikko\". How do you protect each part?" },
     options: [
       { es: "Patente el mecanismo, marca el nombre", ca: "Patent el mecanisme, marca el nom", en: "Patent the mechanism, trademark the name" },
       { es: "Marca el mecanismo, patente el nombre", ca: "Marca el mecanisme, patent el nom", en: "Trademark the mechanism, patent the name" },

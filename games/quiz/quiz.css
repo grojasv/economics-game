@@ -81,11 +81,18 @@ a.icon-btn { text-decoration: none; }
 
 .tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 4px; }
 .lifelines { display: flex; gap: 6px; }
-.life { width: 48px; height: 44px; border-radius: 12px; border: 1.5px solid var(--ink); background: var(--card); font-weight: 800; font-size: .8rem; cursor: pointer; position: relative; }
+.life { min-width: 48px; height: 44px; padding: 0 2px; white-space: nowrap; border-radius: 12px; border: 1.5px solid var(--ink); background: var(--card); font-weight: 800; font-size: .8rem; cursor: pointer; position: relative; }
 .life:disabled { opacity: .3; cursor: default; }
 .life:disabled::after { content: ''; position: absolute; left: 6px; right: 6px; top: 50%; border-top: 2px solid var(--red-ink); transform: rotate(-20deg); }
-.cash { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--green-ink); color: #fff; }
+/* Cash out: the label, then the sum; the sum stays whole and takes a second line when both do not fit (never cut). Only
+   with the phone's biggest text sizes the label itself may end in an ellipsis. */
+.cash { flex: 1; min-width: 0; flex-wrap: wrap; row-gap: 0; column-gap: .3em; line-height: 1.15; padding-block: 4px; min-height: 44px; text-align: center; overflow: hidden; background: var(--green-ink); color: #fff; }
 .cash:disabled { opacity: .35; }
+.cash > span { white-space: nowrap; max-width: 100%; }
+.cash > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+/* A narrow Cash out (sideways, in the left column) leaves the 💰 out, so the words fit. */
+.cash { container-type: inline-size; padding-inline: 10px; }
+@container (max-width: 140px) { .cash-ico { display: none; } }
 
 /* ---------- reveal sheet ---------- */
 .reveal { position: fixed; inset: 0; z-index: 40; display: flex; overflow-y: auto; background: rgba(25, 18, 8, .35); padding: 16px calc(16px + env(safe-area-inset-right, 0px)) 16px calc(16px + env(safe-area-inset-left, 0px)); }
@@ -120,7 +127,7 @@ a.icon-btn { text-decoration: none; }
 .rank li::before { content: counter(r); font-family: var(--serif); font-weight: 800; color: var(--gold); }
 .rank li.me { background: color-mix(in srgb, var(--gold-soft) 40%, transparent); }
 .rank .who { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.rank .who small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .78rem; }
+.rank .who small { display: block; white-space: normal; font-weight: 400; color: var(--ink-soft); font-size: .78rem; }
 .rank .amt { font-family: var(--serif); font-weight: 800; font-variant-numeric: tabular-nums; }
 .rank-empty { color: var(--ink-soft); text-align: center; padding: 20px 0; }
 .sheet.small { width: min(100% - 32px, 380px); }
@@ -149,6 +156,8 @@ a.icon-btn { text-decoration: none; }
   #s-play .qcard { grid-area: q; }
   #s-play .answers { grid-area: answers; margin: 0; align-content: start; }
   #s-play .tools { grid-area: tools; margin-top: 10px; padding-top: 0; }
+  /* Duro's hint over the ladder and the timer, not over the question it helps with (nor Cash out). */
+  .bubble-hint { left: calc(16px + env(safe-area-inset-left, 0px)); top: calc(44px + env(safe-area-inset-top, 0px)); bottom: auto; transform: none; width: calc(50% - 24px - env(safe-area-inset-left, 0px)); padding-block: 8px; font-size: .88rem; line-height: 1.3; }
   .start-duro { width: 96px; }
   .end-hero { padding-top: 10px; }
   .end-duro { width: 96px; }
