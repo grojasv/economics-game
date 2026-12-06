@@ -4,6 +4,11 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.7.3] — 2026-12-06
+### Changed
+- **Kit 1.3.2** (from 1.3.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `economics-game-0.7.3`.
+
 ## [0.7.2] — 2026-12-06
 ### Fixed
 - **Duro had lost his gold on the quiz.** Every drawing used the same gradient ids (`duroFace`, `duroRim`), so each Duro painted with the first one's gradients; during a run the first one (the start screen's) is hidden, and the Duro on the question card and on the end screen came out hollow (paper-coloured in light, dark in dark). `Eco.mascotSVG()` now numbers its ids per drawing. Test: every drawing paints with its own gradients while the start screen is hidden.
