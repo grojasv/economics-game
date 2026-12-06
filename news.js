@@ -3,6 +3,14 @@
 // The technical list is CHANGELOG.md.
 window.ECO_NEWS = [
   {
+    id: 11, version: '0.7.4', date: '2026-12-06', emoji: '❓',
+    text: {
+      es: 'Cuatro preguntas nuevas de política económica sustituyen a otras que repetían lo mismo que una pregunta de otra categoría. Los botones redondos (volver, sonido, salir, cerrar) son más fáciles de tocar.',
+      ca: "Quatre preguntes noves de política econòmica substitueixen unes altres que repetien el mateix que una pregunta d'una altra categoria. Els botons rodons (tornar, so, sortir, tancar) són més fàcils de tocar.",
+      en: 'Four new economic policy questions replace ones that asked the same thing as a question in another category. The round buttons (back, sound, quit, close) are easier to tap.',
+    },
+  },
+  {
     id: 10, version: '0.7.2', date: '2026-12-06', emoji: '🪙',
     text: {
       es: 'Duro vuelve a brillar en oro durante la partida y al final. «Me lo llevo» muestra siempre la cifra entera, también en pantallas pequeñas, y la pista de Duro ya no tapa la pregunta con el móvil en horizontal. Algunas preguntas tienen ahora un texto más claro.',

@@ -16,6 +16,7 @@
   "repo": "https://github.com/grojasv/economics-game",
   "prefix": "eco",
   "birthday": "11-14",
+  "shelf": { "blurb": "Duro, a coin with opinions, hosts an economics quiz show for adults. He reads every question aloud, and the prize doubles until you cash out." },
   "sound": {
     "timbre": "organ",
     "transpose": 2,

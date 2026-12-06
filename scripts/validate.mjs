@@ -80,6 +80,31 @@ for (const k of ['greet', 'step', 'risk', 'right', 'safe', 'top', 'wrong', 'time
 }
 if ((LINES.step || []).length !== 15) err('games/quiz/lines.js: step needs one line per step (15)');
 
+// No two questions test the same thing. These pairs once did (0.7.4 rewrote one of each): they must not share a topic or a
+// right answer again, nor both ask about the idea they shared (in the English question and right answer). And across the bank,
+// no two questions share their wording or a right answer longer than a few words.
+const byId = Object.fromEntries(BANK.map((q) => [q.id, q]));
+for (const [x, y, idea] of [['c-02', 'd-04', 'central bank'], ['b-14', 'd-16', 'public good'], ['a-28', 'd-01', 'normative'], ['a-22', 'd-23', 'inflation']]) {
+  const a = byId[x], b = byId[y];
+  if (!a || !b) { err(`question bank: ${x} or ${y} is missing`); continue; }
+  const about = (q) => `${q.q.en} ${q.options[0].en}`.toLowerCase().includes(idea);
+  if (about(a) && about(b)) err(`questions ${x} and ${y}: both ask about «${idea}» again; they once tested the same thing`);
+  for (const l of LANGS) {
+    if (a.topic[l] === b.topic[l]) err(`questions ${x} and ${y}: the same topic again (${l}); they once tested the same thing`);
+    if (a.options[0][l] === b.options[0][l]) err(`questions ${x} and ${y}: the same right answer again (${l}); they once tested the same thing`);
+  }
+}
+for (const l of LANGS) {
+  const seenQ = new Map(), seenA = new Map();
+  for (const q of BANK) {
+    const wq = q.q?.[l], wa = q.options?.[0]?.[l];
+    if (wq && seenQ.has(wq)) err(`questions ${seenQ.get(wq)} and ${q.id}: the same question (${l})`);
+    if (wq) seenQ.set(wq, q.id);
+    if (wa && wa.length > 12 && seenA.has(wa) && seenA.get(wa).cat !== q.cat) err(`questions ${seenA.get(wa).id} and ${q.id}: the same right answer in two categories (${l})`);
+    if (wa && wa.length > 12) seenA.set(wa, q);
+  }
+}
+
 // A run takes 5 questions of each tier and mixes all five categories.
 for (const t of TIERS) {
   if (BANK.filter((q) => q.tier === t).length < 5) err(`question bank: fewer than 5 questions of tier ${t}`);

@@ -4,6 +4,19 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `news.js` (hub → 🗞️ *What's new*).
 
+## [0.7.4] — 2026-12-06
+### Fixed
+- **Four pairs of questions tested the same thing**, so a run could ask it twice. One of each is now a new question on another idea of block ECO-D, at the same tier, in ES/CA/EN, with the same id:
+  - d-04 asked who sets the euro area's monetary policy, like c-02. Now: what the General State Budget is (tier 1).
+  - d-16 asked why the state provides street lighting (a public good), like b-14. Now: why basic schooling is compulsory and free though a school can exclude non-payers (a merit good; tier 2).
+  - d-01 asked which statement is normative, like a-28. Now: the charge for renewing the DNI is a *tasa* (fee), not a tax (tier 1).
+  - d-23 asked the real return of 3 % against 5 % inflation, like a-22. Now: the quantity theory of money, money +10 % with output and velocity unchanged (tier 3).
+  Their Spanish clips recorded again (11 new, 9 removed). `scripts/validate.mjs` fails if any of these pairs shares a topic, a right answer or the idea they shared again, if two questions have the same wording, or if two categories share a right answer longer than a few words.
+- **The round icon buttons** (What's new, home, sound, quit, the ranking's close) took taps on 40 px only. The circle stays 40 px; an invisible ring takes the tap area to 44 px (as the kit does for its sheets' close button). Test at 360×640: a tap 21 px from the centre lands on each of them, on the hub, What's new, the quiz start, the ranking and a question.
+### Changed
+- `app.json` has `shelf.blurb`, the website's blurb for the app (it was falling back to `pitch`).
+- Service worker cache `economics-game-0.7.4`.
+
 ## [0.7.3] — 2026-12-06
 ### Changed
 - **Kit 1.3.2** (from 1.3.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

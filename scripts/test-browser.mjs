@@ -398,6 +398,35 @@ await test('quiz: with bigger text 50:50 stays inside its button and the ranking
   const cut = await page.evaluate(() => [...document.querySelectorAll('.rank .who small')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
   assert.deepEqual(cut, [], 'the step and date line is whole');
 });
+// 0.7.4: the round icon buttons (What's new, home, sound, quit, close) were 40 px to the finger. The circle stays 40 px; a tap
+// 21 px from its centre, in each direction, still lands on it.
+await test('tap areas: every round icon button takes a tap 44 px wide, its circle still 40 px', { width: 360, height: 640 }, async (page) => {
+  const check = async (where) => {
+    const bad = await page.evaluate(() => [...(document.querySelector('dialog[open]') || document).querySelectorAll('.icon-btn, .kit-sheet-x')].filter((b) => b.getClientRects().length && b.getBoundingClientRect().width).flatMap((b) => {
+      const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, name = b.id || b.className;
+      const out = Math.round(r.width) === 40 && Math.round(r.height) === 40 ? [] : [`${name} is ${Math.round(r.width)}×${Math.round(r.height)}, not 40×40`];
+      for (const [dx, dy] of [[-21, 0], [21, 0], [0, -21], [0, 21]]) if (!b.contains(document.elementFromPoint(x + dx, y + dy))) out.push(`${name}: a tap at ${dx},${dy} misses`);
+      return out;
+    }));
+    assert.deepEqual(bad, [], where);
+  };
+  await hub(page);
+  await check('hub');
+  await page.locator('#news-btn').click();
+  await page.locator('.kit-sheet-x').waitFor();
+  await page.waitForTimeout(400); // the sheet has slid in
+  await check('What\'s new');
+  await page.goto(QUIZ);
+  await check('quiz start');
+  await page.locator('#rank-btn').click();
+  await page.locator('#rank-close').waitFor();
+  await page.waitForTimeout(400);
+  await check('ranking');
+  await page.locator('#rank-close').click();
+  await page.locator('#play-btn').click();
+  await page.locator('#s-play .ans').first().waitFor();
+  await check('question');
+});
 
 // ---------- the kit: costumes, Your data (backup and restore), secrets ----------
 await test('costumes: today\'s season on every Duro (?season forces one, ?season=none none), inside his body group', {}, async (page) => {
