@@ -5,7 +5,7 @@
   "short": "Economía",
   "pitch": "Economics games for adults, hosted by Duro, a coin with opinions.",
   "description": "Juegos de economía para adultos con Duro, una moneda con opiniones.",
-  "langs": [ "es", "ca", "en" ],
+  "langs": [ "ca", "es", "en" ],
   "lang": "es",
   "colors": {
     "light": "#f5ecd9",
