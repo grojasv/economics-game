@@ -1,5 +1,16 @@
 [
   {
+    "id": 12,
+    "version": "0.8.2",
+    "date": "2026-12-07",
+    "emoji": "🗣️",
+    "text": {
+      "es": "El selector de idioma es ahora el de todas las apps de RV Labs: CA · ES · EN, con botones más fáciles de tocar. La primera vez, la app se abre en el idioma de tu móvil (catalán, español o inglés; si no es ninguno, en inglés). Y el bocadillo de Duro en el inicio apunta ahora a su boca.",
+      "ca": "El selector d'idioma és ara el de totes les apps de RV Labs: CA · ES · EN, amb botons més fàcils de tocar. La primera vegada, l'app s'obre en l'idioma del teu mòbil (català, castellà o anglès; si no és cap d'aquests, en anglès). I la bombolla d'en Duro a l'inici apunta ara a la seva boca.",
+      "en": "The language switch is now the one every RV Labs app shares: CA · ES · EN, with buttons that are easier to tap. On the first open the app follows your phone's language (Catalan, Spanish or English; anything else opens in English). And Duro's speech bubble on the home screen now points at his mouth."
+    }
+  },
+  {
     "id": 11,
     "version": "0.7.4",
     "date": "2026-12-06",

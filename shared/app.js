@@ -1,10 +1,9 @@
 // Shared runtime for every page: language, mascot, animations, toast, update check, costumes and secrets,
 // on the RV Labs kit (kit/core.js, update.js, i18n.js, season.js, secrets.js and sound.js load before this file). Exposed as window.Eco.
 (() => {
-  const VERSION = '0.8.1'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
+  const VERSION = '0.8.2'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
   const REPO = 'https://github.com/grojasv/economics-game';
   const LANGS = ['es', 'ca', 'en'];
-  const LANG_LABEL = { es: 'ES', ca: 'CA', en: 'EN' };
 
   // The names below come from app.json (node kit/tools/app-json.mjs checks that they agree).
   const ID = 'economics-game'; // the repo name: intro key, cache name, URL
@@ -17,7 +16,7 @@
   // ---------- store: every key under eco. ----------
   const store = Kit.store(STORE);
 
-  // ---------- language: the saved choice, else the phone's, else Spanish ----------
+  // ---------- language: the saved choice, else the phone's first of CA, ES, EN, else English (kit 1.5) ----------
   // t({es, ca, en}) or t('key') from the page dictionary registered with Eco.dict()
   const dictionary = {};
   const L = Kit.i18n({ langs: LANGS, store, strings: dictionary });
@@ -30,11 +29,10 @@
   }
   L.onChange(() => applyI18n());
   function setLang(l) { if (LANGS.includes(l) && l !== L.lang) L.set(l); }
+  // The switch is the kit's (CA · ES · EN, 44 px taps): it builds the buttons in the empty element; shared/styles.css sets only its tokens.
   function langSwitch(el) {
     el.classList.add('lang-switch');
-    el.setAttribute('role', 'group');
-    el.innerHTML = LANGS.map((l) => `<button type="button" data-lang="${l}">${LANG_LABEL[l]}</button>`).join('');
-    L.switcher(el); // aria-pressed on the current one; a tap switches
+    L.switcher(el);
   }
 
   // ---------- sound: Duro's jingle and the kit's palette (kit/sound.js, app.json "sound") ----------

@@ -14,6 +14,8 @@ import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { checkIcons } from '../kit/tools/icons.mjs';
+import { langProblems } from '../kit/tools/langs.mjs';
+import { bubbleProblems } from '../kit/tools/bubble.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8');
@@ -127,6 +129,16 @@ const appJson = json('app.json');
 if (appJson.id !== ID || appJson.prefix !== STORE) err(`app.json: id must be ${ID} and prefix ${STORE}`);
 if (!app.includes(`const STORE = '${STORE}'`) || !app.includes('Kit.store(STORE)')) err(`shared/app.js: the store must keep the '${STORE}.' prefix (Kit.store(STORE))`);
 if (!read('shared/audio.js').includes(`'${STORE}.muted'`)) err(`shared/audio.js: the mute key must be '${STORE}.muted'`);
+
+// ---------- the language switch and the speech bubble (kit 1.5): the kit's, the app sets only tokens ----------
+// Every page of the hub, the quiz and the music room, their scripts and their stylesheets (never kit/).
+const ownCss = ['shared/styles.css', ...readdirSync(join(root, 'games/quiz')).filter((f) => f.endsWith('.css')).map((f) => `games/quiz/${f}`)]
+  .map(read).join('\n') + pages.map((p) => [...read(p).matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m) => m[1]).join('\n')).join('\n');
+const own = { html: pages.map(read).join('\n'), js: scriptFiles.map(read).join('\n'), css: ownCss };
+for (const m of langProblems(own)) err(`language switch: ${m}`);
+for (const m of bubbleProblems(own)) err(`speech bubble: ${m}`);
+if (!/class="bubble kit-bubble[^"]*" data-tail="left"/.test(html)) err('index.html: Duro\'s bubble on the hub must be the kit\'s: <div class="bubble kit-bubble …" data-tail="left">');
+for (const p of pages) if (!/<div id="lang"><\/div>/.test(read(p))) err(`${p}: the language switch is an empty <div id="lang"></div> (L.switcher builds it)`);
 
 // ---------- games.js and data/news.json ----------
 const games = load('games.js').ECO_GAMES || [];

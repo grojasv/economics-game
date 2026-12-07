@@ -4,6 +4,15 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `data/news.json` (hub → 🗞️ *What's new*).
 
+## [0.8.2] — 2026-12-07
+### Changed
+- **Kit 1.5.0** (from 1.4.0): one language rule, one language switch and one speech bubble for every RV Labs app.
+- **The language switch is the kit's** on the hub, the quiz and the music room: `Eco.langSwitch(el)` now only adds `lang-switch` and calls `L.switcher(el)` (the buttons and `LANG_LABEL` go). The order is CA · ES · EN (was ES · CA · EN), each button has its language's own name as its label, and every button takes a 44 × 44 tap (was 34 px tall). `shared/styles.css` keeps the look (a joined pill with an ink outline, the current language in ink) with `--kit-langs-*` tokens only; its `.lang-switch` rules and the hub's narrow-screen padding rule go.
+- **The first open follows the phone**: the first of Catalan, Spanish and English in its languages, else English (Spanish until now). A saved choice still wins.
+- **Duro's bubble on the hub is the kit's** (`kit-bubble`, `data-tail="left"`): its own `::before` tail, border, padding and shadow go, the same look comes back through `--kit-bubble-*` tokens. The hero is now a grid whose middle row starts at Duro's mouth (44 % of his width up from the bottom of his drawing), so the tail points at his mouth whatever the text's length, the language or the costume, instead of at a fixed 34 px from the bubble's top, by his hat; the bubble is no longer centred on him but grows down from there.
+- `scripts/validate.mjs` runs the kit's `langProblems` and `bubbleProblems` over the three pages, their scripts and stylesheets, and checks the hub's bubble and the empty switch elements. `scripts/test-browser.mjs`: the switch on every page (order, labels, 44 × 44 taps, the top bar fits) at 360 × 640 and 390 × 844, light and dark, 130 % and 160 % text; the first open on four phone language lists; the bubble's tail on Duro's mouth for a short and a long text, with and without his hat, sideways and on a tablet.
+- Service worker cache `economics-game-0.8.2`.
+
 ## [0.8.1] — 2026-12-06
 ### Changed
 - **What's new moves from `news.js` to `data/news.json`**, the RV Labs family's file ([the skeleton's conventions](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/CONVENTIONS.md)), so rvlabs.app can read the newest lines from GitHub Pages with a plain `fetch`. The eleven entries move as they were: the same ids, versions, dates, emoji and words.

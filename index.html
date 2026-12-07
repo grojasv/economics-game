@@ -38,16 +38,18 @@
     .brand small { font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
     .top-actions { display: flex; align-items: center; gap: 8px; }
 
-    .hero { display: grid; grid-template-columns: minmax(110px, 200px) 1fr; align-items: center; gap: 18px; padding: 18px 0 8px; }
-    .hero .mascot { width: 100%; max-width: 200px; padding-top: var(--kit-hat-room-px, 0px); } /* room for a seasonal hat (kit/season.js) */
-    .bubble {
-      position: relative; background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px;
-      padding: 14px 16px; box-shadow: 3px 3px 0 var(--ink); font-size: .98rem; line-height: 1.45;
-    }
-    .bubble::before {
-      content: ''; position: absolute; left: -10px; top: 34px; width: 16px; height: 16px; background: var(--card);
-      border-left: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); transform: rotate(45deg);
-    }
+    /* Duro and his bubble. The bubble is the kit's (.kit-bubble, data-tail="left", kit 1.5): this sets only its look and puts its tail on
+       Duro's mouth. The hero is a grid whose middle row ends at Duro's feet and starts at his mouth (--mouth: 44 % of his width up from
+       the bottom of his drawing, the duro-mouth path at y 132 in the 200 × 220 viewBox): the bubble starts there, raised by --kit-tail-at,
+       so the tail points at the mouth whatever the text's length or the language; a longer text grows the bubble down. */
+    .hero { --duro: 200px; --mouth: calc(var(--duro) * 0.44);
+      display: grid; grid-template-columns: var(--duro) minmax(0, 1fr); grid-template-rows: auto var(--mouth) auto; align-items: start;
+      column-gap: 18px; padding: 18px 0 8px; }
+    .hero > :first-child { grid-row: 1 / 3; align-self: end; }
+    .hero .mascot { display: block; width: 100%; padding-top: var(--kit-hat-room-px, 0px); } /* room for a seasonal hat (kit/season.js) */
+    .bubble { grid-row: 2 / 4; margin-top: calc(-1 * var(--kit-tail-at)); --kit-tail-at: 30px;
+      --kit-bubble-edge: var(--ink); --kit-bubble-edge-width: 1.5px; --kit-bubble-radius: 16px; --kit-bubble-shadow: drop-shadow(3px 3px 0 var(--ink));
+      --kit-bubble-pad-y: 14px; --kit-bubble-pad-x: 16px; font-size: .98rem; line-height: 1.45; }
     .bubble h1 { font-size: clamp(1.45rem, 5vw, 2.1rem); line-height: 1.1; margin-bottom: 6px; }
     .bubble p { margin: 0; color: var(--ink-soft); }
 
@@ -138,13 +140,11 @@
     .kit-clog-link { margin: 10px 0 0; font-size: .85rem; }
 
     @media (max-width: 420px) {
-      .hero { grid-template-columns: 104px 1fr; gap: 14px; }
-      .bubble { padding: 12px 13px; font-size: .92rem; }
-      .bubble::before { top: 26px; }
+      .hero { --duro: 104px; column-gap: 14px; }
+      .bubble { --kit-bubble-pad-y: 12px; --kit-bubble-pad-x: 13px; --kit-tail-at: 26px; font-size: .92rem; }
       .brand small { display: none; }
       .brand b { font-size: 1.05rem; }
       .top-actions { gap: 6px; }
-      .lang-switch button { padding: 6px 8px; }
     }
   </style>
 </head>
@@ -160,7 +160,7 @@
 
     <section class="hero">
       <div class="rise" style="--i:0"><div class="mascot" data-host id="mascot"></div></div>
-      <div class="bubble rise" style="--i:1">
+      <div class="bubble kit-bubble rise" data-tail="left" style="--i:1">
         <h1 data-i18n="hello"></h1>
         <p data-i18n="intro"></p>
       </div>

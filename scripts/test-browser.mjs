@@ -267,6 +267,94 @@ await test('languages: ES from the phone, EN and CA by tap, remembered, the game
   assert.equal(await page.title(), "T'ho emportes? · Joc d'Economia");
 });
 
+// ---------- the language switch (kit 1.5): the kit builds it, CA · ES · EN, 44 × 44 to tap, the app sets only its look ----------
+// On the hub, the quiz and the music room (every page with a switch), with the top bar of each.
+const PAGES = [['hub', () => URL_, ['.brand', '#news-btn', '#lang']], ['quiz', () => QUIZ, ['#s-start .bar > a.icon-btn', '#sound-btn', '#lang']], ['music room', () => MUSIC, ['.top a', '#lang']]];
+async function langSwitch(page, where) {
+  const s = await page.evaluate(() => {
+    const g = document.getElementById('lang'), bs = [...g.querySelectorAll('button')];
+    const hits = bs.map((b) => { const r = b.getBoundingClientRect(), a = getComputedStyle(b, '::after'), px = (v) => parseFloat(v) || 0;
+      const l = Math.min(r.left, r.left + px(a.left)), rt = Math.max(r.right, r.right - px(a.right)), t = Math.min(r.top, r.top + px(a.top)), bt = Math.max(r.bottom, r.bottom - px(a.bottom));
+      return { lang: b.dataset.lang, l, r: rt, w: rt - l, h: bt - t }; });
+    return {
+      order: bs.map((b) => b.dataset.lang), labels: bs.map((b) => [b.getAttribute('aria-label'), b.getAttribute('aria-pressed')]),
+      group: [g.classList.contains('kit-langs'), g.classList.contains('lang-switch'), g.getAttribute('role'), g.getAttribute('aria-label')],
+      look: [parseFloat(getComputedStyle(g).borderTopWidth) >= 1, getComputedStyle(bs.find((b) => b.getAttribute('aria-pressed') === 'true')).backgroundColor === getComputedStyle(document.body).color],
+      hits,
+    };
+  });
+  const cur = await page.evaluate(() => document.documentElement.lang);
+  assert.deepEqual(s.order, ['ca', 'es', 'en'], `${where}: CA, ES, EN`);
+  assert.deepEqual(s.labels, [['Català', String(cur === 'ca')], ['Español', String(cur === 'es')], ['English', String(cur === 'en')]], where);
+  assert.deepEqual(s.group, [true, true, 'group', cur === 'en' ? 'Language' : 'Idioma'], `${where}: the kit's group`);
+  assert.deepEqual(s.look, [true, true], `${where}: the joined pill with the ink outline, the current language in ink`);
+  for (const h of s.hits) assert.ok(h.w >= 43.99 && h.h >= 43.99, `${where}: ${h.lang} takes a tap of ${h.w}×${h.h}`);
+  for (let i = 1; i < s.hits.length; i++) assert.ok(s.hits[i].l >= s.hits[i - 1].r - 0.5, `${where}: the tap areas of ${s.hits[i - 1].lang} and ${s.hits[i].lang} overlap`);
+}
+async function barFits(page, sels, where) {
+  const bar = await page.evaluate((q) => {
+    const W = innerWidth, els = q.map((x) => document.querySelector(x).getBoundingClientRect());
+    const cross = (a, b) => a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5;
+    return { out: els.some((r) => r.left < -0.5 || r.right > W + 0.5), overlap: els.some((a, i) => els.some((b, j) => j > i && cross(a, b))), page: document.documentElement.scrollWidth - W };
+  }, sels);
+  assert.deepEqual(bar, { out: false, overlap: false, page: 0 }, `${where}: the top bar fits`);
+}
+for (const [width, height, text, dark] of [[360, 640, 100, false], [360, 640, 130, true], [390, 844, 100, true], [390, 844, 160, false]]) {
+  await test('language switch (kit 1.5): CA · ES · EN on the hub, the quiz and the music room, 44 × 44 to tap, the top bar fits', { width, height, text, dark }, async (page) => {
+    for (const [name, url, bar] of PAGES) {
+      if (name === 'hub') await hub(page); else { await page.goto(url()); await page.locator('#lang [data-lang]').first().waitFor(); }
+      await page.evaluate(() => window.Eco.setLang('es'));
+      await langSwitch(page, `${name}, Spanish`);
+      await page.locator('#lang [data-lang=en]').click();
+      await langSwitch(page, `${name}, English`);
+      await barFits(page, bar, `${name}, English`);
+      await page.locator('#lang [data-lang=ca]').click();
+      await barFits(page, bar, `${name}, Catalan`);
+    }
+  });
+}
+// The first open (kit 1.5): the phone's languages in order; the first that is CA, ES or EN wins; none: English (no longer Spanish).
+for (const [phone, want, title] of [[['fr-FR'], 'en', 'Economics Game'], [['fr', 'es-MX'], 'es', 'Juego de Economía'], [['de-DE', 'ca-ES', 'es-ES'], 'ca', "Joc d'Economia"], [['en-GB', 'ca'], 'en', 'Economics Game']]) {
+  await test(`languages (kit 1.5): a first open on a phone set to ${phone.join(', ')} shows ${want.toUpperCase()}`, { width: 360, height: 640 }, async (page) => {
+    await page.addInitScript((l) => { Object.defineProperty(Navigator.prototype, 'languages', { get: () => l }); Object.defineProperty(Navigator.prototype, 'language', { get: () => l[0] }); }, phone);
+    await hub(page);
+    assert.equal(await page.evaluate(() => document.documentElement.lang), want);
+    assert.equal((await page.locator('.brand b').innerText()).trim(), title);
+    assert.equal(await page.locator(`#lang [data-lang=${want}]`).getAttribute('aria-pressed'), 'true');
+    await page.reload();
+    await page.locator('#grid .card').first().waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.lang), want, 'the same after a reload');
+  });
+}
+
+// ---------- Duro's bubble on the hub (kit 1.5): the kit's .kit-bubble, its tail on his mouth however long the text ----------
+const SHORT = '¡Hola!', LONG = 'Una moneda con opiniones. Aquí aprenderemos economía jugando: decisiones, precios, riesgos, inflación, ahorro, mercados y alguna que otra burbuja que estalla.';
+const tailAt = (page) => page.evaluate(() => {
+  const b = document.querySelector('.hero .bubble'), r = b.getBoundingClientRect(), s = getComputedStyle(b, '::before'), a = getComputedStyle(b, '::after');
+  const m = document.querySelector('#mascot .duro-mouth').getBoundingClientRect(), duro = document.querySelector('#mascot svg').getBoundingClientRect();
+  return { kit: b.classList.contains('kit-bubble'), side: b.dataset.tail, y: parseFloat(s.top) + parseFloat(getComputedStyle(b).borderTopWidth), x: parseFloat(s.left) + parseFloat(getComputedStyle(b).borderLeftWidth),
+    same: s.top === a.top && s.left === a.left, tail: r.top + parseFloat(s.top) + parseFloat(getComputedStyle(b).borderTopWidth), mouth: m.top + m.height / 2, gap: r.left - duro.right, h: r.height };
+});
+for (const [width, height, season, text, dark] of [[360, 640, 'none', 100, false], [390, 844, 'christmas', 100, true], [360, 640, 'christmas', 130, false], [844, 390, 'none', 100, false], [1024, 768, 'christmas', 100, true]]) {
+  await test(`bubble (kit 1.5): Duro's bubble is the kit's, its tail on his mouth for a short line and a long one (${season})`, { width, height, text, dark, motion: 'reduce' }, async (page) => {
+    await hub(page, `${URL_}?season=${season}`);
+    const seen = [];
+    for (const line of [SHORT, LONG]) {
+      await page.evaluate((t) => { document.querySelector('.hero .bubble p').textContent = t; }, line);
+      const t = await tailAt(page);
+      const where = `«${line.slice(0, 12)}»`;
+      assert.deepEqual([t.kit, t.side, t.same], [true, 'left', true], `${where}: the kit's bubble, its tail on the left, outline and fill together`);
+      assert.ok(Math.abs(t.x) < 0.75, `${where}: the tail sits on the bubble's left edge (${t.x})`);
+      assert.ok(Math.abs(t.tail - t.mouth) <= 8, `${where}: the tail is at ${t.tail.toFixed(1)}, Duro's mouth at ${t.mouth.toFixed(1)}`);
+      assert.ok(t.gap >= 12, `${where}: the bubble leaves the tail its room beside Duro (${t.gap.toFixed(1)}px)`);
+      seen.push(t);
+    }
+    assert.ok(seen[1].h > seen[0].h + 40, 'the long line makes a taller bubble');
+    assert.ok(Math.abs(seen[0].y - seen[1].y) < 0.5, `the tail stays at the same place in the bubble (${seen[0].y} vs ${seen[1].y})`);
+    await fits(page, ['.hero', '.bubble'], 'the hub with a long line');
+  });
+}
+
 // ---------- the hub ----------
 await test('hub: footer, What\'s new and its dot, a tap on Duro', {}, async (page) => {
   await hub(page);

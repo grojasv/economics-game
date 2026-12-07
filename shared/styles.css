@@ -62,12 +62,12 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 700; letter-spacing: -0.01e
 .wrap { width: min(100% - 32px, 760px); margin-inline: auto; }
 
 /* ---------- language switch ---------- */
-.lang-switch { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; }
-.lang-switch button {
-  border: 0; background: transparent; padding: 6px 11px; font-size: .78rem; font-weight: 700;
-  letter-spacing: .06em; cursor: pointer; min-height: 34px;
+/* The kit's (kit/kit.css .kit-langs, kit 1.5): one joined pill with an ink outline, the current language in ink. Only tokens here. */
+.lang-switch {
+  --kit-langs-edge: var(--ink); --kit-langs-edge-width: 1.5px; --kit-langs-bg: transparent;
+  --kit-langs-on-bg: var(--ink); --kit-langs-on-ink: var(--paper);
+  --kit-langs-weight: 700; --kit-langs-size: .78rem; --kit-langs-tracking: .06em;
 }
-.lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 
 /* ---------- buttons ---------- */
 .btn {
