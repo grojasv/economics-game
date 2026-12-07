@@ -4,6 +4,11 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `data/news.json` (hub → 🗞️ *What's new*).
 
+## [0.8.4] — 2026-12-07
+### Changed
+- **Kit 1.6.1** (from 1.5.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `economics-game-0.8.4`.
+
 ## [0.8.3] — 2026-12-07
 ### Changed
 - New address: https://economia.rvlabs.app/ (app.json `subdomain`, `CNAME`, og:url / og:image, README). The old one redirects; data saved at the old address stays there.
