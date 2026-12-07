@@ -4,6 +4,13 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `data/news.json` (hub → 🗞️ *What's new*).
 
+## [0.8.3] — 2026-12-07
+### Changed
+- New address: https://economia.rvlabs.app/ (app.json `subdomain`, `CNAME`, og:url / og:image, README). The old one redirects; data saved at the old address stays there.
+- Kit 1.5.1.
+- `scripts/validate.mjs` checks og:url against app.json `url`; CLAUDE.md and docs/DEVELOPMENT.md describe the subdomain.
+- Service worker cache `economics-game-0.8.3`.
+
 ## [0.8.2] — 2026-12-07
 ### Changed
 - **Kit 1.5.0** (from 1.4.0): one language rule, one language switch and one speech bubble for every RV Labs app.

@@ -6,7 +6,7 @@
 <p align="center">Economics games for adults, hosted by Duro, a coin with opinions.</p>
 
 <p align="center">
-  <a href="https://grojasv.github.io/economics-game/"><b>▶ Play</b></a>
+  <a href="https://economia.rvlabs.app/"><b>▶ Play</b></a>
   &nbsp;·&nbsp; ES · CA · EN
   &nbsp;·&nbsp; installs on your phone
 </p>

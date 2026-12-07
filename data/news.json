@@ -1,5 +1,16 @@
 [
   {
+    "id": 13,
+    "version": "0.8.3",
+    "date": "2026-12-07",
+    "emoji": "🏠",
+    "text": {
+      "es": "Nueva dirección: economia.rvlabs.app. Si tenías la app instalada, vuelve a instalarla desde ahí. La antigua te lleva a la nueva.",
+      "ca": "Nova adreça: economia.rvlabs.app. Si tenies l'app instal·lada, torna-la a instal·lar des d'allà. L'antiga et porta a la nova.",
+      "en": "New address: economia.rvlabs.app. If you had the app installed, install it again from there. The old address takes you to the new one."
+    }
+  },
+  {
     "id": 12,
     "version": "0.8.2",
     "date": "2026-12-07",

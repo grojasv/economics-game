@@ -1,6 +1,6 @@
 # Development
 
-*Economics Game* is a working title. The app is plain HTML, CSS and JavaScript, with no build step, hosted on GitHub Pages under `/economics-game/` (relative paths only). The project rules are in [CLAUDE.md](../CLAUDE.md).
+*Economics Game* is a working title. The app is plain HTML, CSS and JavaScript, with no build step, hosted on GitHub Pages at the root of its own subdomain, https://economia.rvlabs.app/ (relative paths only). The project rules are in [CLAUDE.md](../CLAUDE.md).
 
 ## Structure
 

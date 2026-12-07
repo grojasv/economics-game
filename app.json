@@ -14,7 +14,8 @@
     "icon": "#705139",
     "ink": "#3a2a12"
   },
-  "url": "https://grojasv.github.io/economics-game/",
+  "subdomain": "economia",
+  "url": "https://economia.rvlabs.app/",
   "repo": "https://github.com/grojasv/economics-game",
   "prefix": "eco",
   "birthday": "11-14",

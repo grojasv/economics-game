@@ -34,7 +34,7 @@ const PLAYER = {
   'eco.quiz.scores': JSON.stringify([{ name: 'Ana', prize: 51200, step: 10, date: '2026-11-20' }, { name: 'Pau', prize: 1600, step: 5, date: '2026-11-21' }]),
   'eco.quiz.name': JSON.stringify('Ana'), 'eco.quiz.timer': 'false', 'eco.lang': JSON.stringify('ca'), 'eco.muted': 'true',
   'eco.newsSeen': '6', 'eco.lastVersion': JSON.stringify('0.5.0'), 'eco.backupAt': JSON.stringify('2026-12-01T10:00:00.000Z'),
-  'padel-score.matches': '[]', // another app on the same origin (grojasv.github.io): never touched
+  'padel-score.matches': '[]', // another app's key in the same storage: never touched
 };
 
 test('backup: a player\'s data packs under eco., without lastVersion and the kit\'s note', () => {
