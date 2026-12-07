@@ -9,6 +9,7 @@ The player-facing version of this list lives in `data/news.json` (hub → 🗞�
 - New address: https://economia.rvlabs.app/ (app.json `subdomain`, `CNAME`, og:url / og:image, README). The old one redirects; data saved at the old address stays there.
 - Kit 1.5.1.
 - `scripts/validate.mjs` checks og:url against app.json `url`; CLAUDE.md and docs/DEVELOPMENT.md describe the subdomain.
+- `scripts/test-browser.mjs`: the bubble test waits for the hero's entrance (`.rise`) to land before it measures. With reduced motion the animation keeps its delay, so the bubble sat 14 px low for its first 170 ms and the test failed or passed by timing.
 - Service worker cache `economics-game-0.8.3`.
 
 ## [0.8.2] — 2026-12-07

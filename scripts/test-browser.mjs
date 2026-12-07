@@ -338,6 +338,8 @@ const tailAt = (page) => page.evaluate(() => {
 for (const [width, height, season, text, dark] of [[360, 640, 'none', 100, false], [390, 844, 'christmas', 100, true], [360, 640, 'christmas', 130, false], [844, 390, 'none', 100, false], [1024, 768, 'christmas', 100, true]]) {
   await test(`bubble (kit 1.5): Duro's bubble is the kit's, its tail on his mouth for a short line and a long one (${season})`, { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await hub(page, `${URL_}?season=${season}`);
+    // The hero rises in (.rise): with reduced motion it still waits out its delay 14 px low, so measure once it has landed.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
     const seen = [];
     for (const line of [SHORT, LONG]) {
       await page.evaluate((t) => { document.querySelector('.hero .bubble p').textContent = t; }, line);
