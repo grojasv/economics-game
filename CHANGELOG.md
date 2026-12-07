@@ -4,6 +4,13 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `data/news.json` (hub → 🗞️ *What's new*).
 
+## [0.8.5] — 2026-12-07
+### Fixed
+- With reduced motion the hub's entrance (`.rise`, `.hub-in .wrap`) is off, `animation: none`, delay and all: before, it was only made short and kept its delay, so Duro and his bubble sat 14 px low for 170 ms (CONVENTIONS § 9).
+- The quiz's «Cómo se juega» and «La voz de Duro» take a tap of 42 px (an invisible `::after`, 15 px up and 10 px down; nothing drawn or moved, the page not one pixel longer at 130 % text). The two option checkboxes stay 20 × 20 inside their 26 px tall labels (the whole label toggles them): two 40 px taps do not fit there without moving the start screen.
+- Tests: the bubble test checks that the entrance is off with reduced motion and measures after the skeleton's `settle` (it waited for every animation, an endless one included).
+- Service worker cache `economics-game-0.8.5`.
+
 ## [0.8.4] — 2026-12-07
 ### Changed
 - **Kit 1.6.1** (from 1.5.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).

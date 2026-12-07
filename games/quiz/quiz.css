@@ -16,6 +16,11 @@ a.icon-btn { text-decoration: none; }
 .fine { font-size: .8rem; color: var(--ink-soft); text-align: center; margin: 6px 0 0; }
 .rules { margin-top: 14px; border-top: 1.5px dashed var(--rule); padding-top: 10px; font-size: .9rem; }
 .rules summary { cursor: pointer; font-weight: 700; }
+/* A tap of about 44 px on each heading, nothing drawn or moved (CONVENTIONS § 10). Not kit-tap's centred 44, which has no room
+   here: between two headings there are 25.5 px (the section's margin, dashed rule and padding), and below the last one only the
+   screen's 10 px. So each grows 15 px up and 10 px down: 42 px at 100 % text, never overlapping, the page not one pixel longer. */
+.rules summary { position: relative; }
+.rules summary::after { content: ""; position: absolute; inset: -15px 0 -10px; }
 .rules ul { padding-left: 18px; line-height: 1.5; color: var(--ink-soft); }
 .voice-note { margin: 8px 0 0; color: var(--ink-soft); line-height: 1.45; }
 #voice-pick .kit-sp-hint { margin: 8px 0 0; color: var(--ink-soft); line-height: 1.45; }

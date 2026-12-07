@@ -68,6 +68,19 @@ async function hub(page, url = URL_) { // open the hub and wait until the intro 
   await page.locator('#grid .card').first().waitFor();
   await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 4000 });
 }
+// Waits until every animation that ends has ended (the skeleton's settle, kit 1.6.1): what is measured is measured at rest.
+// Endless ones (an idle loop) are left alone. A fixed wait is not enough on a slow runner, and reduced motion alone is not either.
+async function settle(page) {
+  await page.evaluate(async () => {
+    const running = () => document.getAnimations().filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity);
+    for (let i = 0; i < 20; i++) {
+      const r = running();
+      if (!r.length) return;
+      await Promise.all(r.map((a) => a.finished.catch(() => {})));
+      await new Promise((ok) => requestAnimationFrame(ok));
+    }
+  });
+}
 // Nothing wider than the screen, nothing that leaves it sideways, and no text cut by its own box.
 async function fits(page, selectors, where) {
   const bad = await page.evaluate((sels) => {
@@ -338,8 +351,9 @@ const tailAt = (page) => page.evaluate(() => {
 for (const [width, height, season, text, dark] of [[360, 640, 'none', 100, false], [390, 844, 'christmas', 100, true], [360, 640, 'christmas', 130, false], [844, 390, 'none', 100, false], [1024, 768, 'christmas', 100, true]]) {
   await test(`bubble (kit 1.5): Duro's bubble is the kit's, its tail on his mouth for a short line and a long one (${season})`, { width, height, text, dark, motion: 'reduce' }, async (page) => {
     await hub(page, `${URL_}?season=${season}`);
-    // The hero rises in (.rise): with reduced motion it still waits out its delay 14 px low, so measure once it has landed.
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    // With reduced motion the hero's entrance (.rise) is off, delay and all: it held the bubble 14 px low for 170 ms before.
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.rise')].map((e) => getComputedStyle(e).animationName).filter((n) => n !== 'none')), [], 'no entrance with reduced motion');
+    await settle(page); // and whatever else animates in: measured at rest
     const seen = [];
     for (const line of [SHORT, LONG]) {
       await page.evaluate((t) => { document.querySelector('.hero .bubble p').textContent = t; }, line);

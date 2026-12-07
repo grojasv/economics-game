@@ -165,4 +165,6 @@ body.talking [data-host] .duro-mouth { transform-origin: 100px 132px; transform-
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  /* Entrances are off, delay and all (CONVENTIONS § 9): a short one with a delay and a backwards fill held the hub 14 px low for 170 ms. */
+  .rise, .hub-in .wrap { animation: none !important; }
 }
