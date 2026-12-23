@@ -1,7 +1,7 @@
 // Shared runtime for every page: language, mascot, animations, toast, update check, costumes and secrets,
 // on the RV Labs kit (kit/core.js, update.js, i18n.js, season.js, secrets.js and sound.js load before this file). Exposed as window.Eco.
 (() => {
-  const VERSION = '0.8.5'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
+  const VERSION = '0.8.6'; // bump on every release, with CACHE in sw.js (economics-game-<version>) and a CHANGELOG.md section
   const REPO = 'https://github.com/grojasv/economics-game';
   const LANGS = ['es', 'ca', 'en'];
 
@@ -160,7 +160,7 @@
     { es: '¡Eh, que no soy una máquina tragaperras!', ca: 'Ei, que no sóc una escurabutxaques!', en: 'Hey, I am not a slot machine!' },
     { es: 'Tanto toque me va a devaluar.', ca: 'Tant de toc em devaluarà.', en: 'All this poking will devalue me.' },
     { es: 'Cara o cruz… siempre cara, que es mi lado bueno.', ca: 'Cara o creu… sempre cara, que és el meu costat bo.', en: 'Heads or tails… always heads, it is my good side.' },
-    { es: 'Shhh: el secreto del interés compuesto es la paciencia.', ca: 'Xxt: el secret de l’interès compost és la paciència.', en: 'Shhh: the secret of compound interest is patience.' },
+    { es: 'Shhh: el secreto del interés compuesto es la paciencia.', ca: 'Xit: el secret de l’interès compost és la paciència.', en: 'Shhh: the secret of compound interest is patience.' },
   ];
   let lastSecret = -1;
   function secretLine() {

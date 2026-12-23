@@ -4,6 +4,11 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `data/news.json` (hub → 🗞️ *What's new*).
 
+## [0.8.6] — 2026-12-23
+### Fixed
+- Catalan: «Xit», not «Xxt», in the mascot's secret line.
+- Service worker cache `economics-game-0.8.6`.
+
 ## [0.8.5] — 2026-12-07
 ### Fixed
 - With reduced motion the hub's entrance (`.rise`, `.hub-in .wrap`) is off, `animation: none`, delay and all: before, it was only made short and kept its delay, so Duro and his bubble sat 14 px low for 170 ms (CONVENTIONS § 9).
