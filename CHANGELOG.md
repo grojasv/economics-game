@@ -4,6 +4,11 @@ All notable changes. Format: [Keep a Changelog](https://keepachangelog.com/), ve
 
 The player-facing version of this list lives in `data/news.json` (hub → 🗞️ *What's new*).
 
+## [0.8.7] — 2026-12-23
+### Changed
+- **Kit 1.7.1** (from 1.6.1), installed by the kit-update workflow after this app's tests passed with it. What changed: [the skeleton's docs/KIT.md](https://github.com/grojasv/rvlabs-skeleton/blob/main/docs/KIT.md).
+- Service worker cache `economics-game-0.8.7`.
+
 ## [0.8.6] — 2026-12-23
 ### Fixed
 - Catalan: «Xit», not «Xxt», in the mascot's secret line.
